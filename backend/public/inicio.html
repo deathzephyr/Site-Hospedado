@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="page.home">Início | HyperZone</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #000; color: #e7e9ea; margin: 0; overflow-x: hidden; }
+    
+    /* Sidebar Desktop Esquerda */
+    .sidebar-desktop { display: none; width: 275px; padding: 20px; height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid #2f3336; flex-direction: column; justify-content: space-between; z-index: 20; }
+    .sidebar-logo { height: 40px; margin-bottom: 20px; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 5px; }
+    .sidebar-item { display: flex; align-items: center; gap: 15px; padding: 12px; color: #71767b; text-decoration: none; border-radius: 9999px; transition: 0.2s; font-size: 19px; font-weight: 500; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); color: #e7e9ea; }
+    .sidebar-item.active { color: #fff; font-weight: 700; }
+    .sidebar-item svg { width: 26px; height: 26px; }
+    .sidebar-btn-post { width: 90%; background: #fff; color: #000; border: none; padding: 15px; border-radius: 9999px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+    .sidebar-btn-post:hover { opacity: 0.9; }
+    
+    /* Container Central */
+    .container { width: 100%; max-width: 550px; margin: 0 auto; border-left: 1px solid #2f3336; border-right: 1px solid #2f3336; min-height: 100vh; padding-bottom: 80px; background: #000; position: relative; }
+    
+    /* Navegação Mobile */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000; border-top: 1px solid #2f3336; display: flex; justify-content: space-around; padding: 8px 0; height: 60px; max-width: 600px; margin: 0 auto; z-index: 999; }
+    .nav-item { color: #71767b; text-decoration: none; text-align: center; font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+    .nav-item.active { color: #fff; }
+    .nav-item svg { width: 26px; height: 26px; }
+    .nav-item.active svg, .sidebar-item.active svg { fill: currentColor; }
+
+    /* Estilos dos Posts */
+    .post-box { border-bottom: 1px solid #2f3336; padding: 16px; display: flex; gap: 12px; position: relative; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #333; object-fit: cover; flex-shrink: 0; }
+    .actions { display: flex; gap: 16px; margin-top: 10px; }
+    .action-btn { background: none; border: none; color: #71767b; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px; transition: 0.2s; }
+    .action-btn:hover { color: #e7e9ea; }
+    .action-btn.active { color: #f43f5e; fill: #f43f5e; }
+    .action-btn.saved { color: #FFD700; fill: #FFD700; }
+    .action-btn.reposted { color: #00FFC2; fill: #00FFC2; }
+    .action-btn.commented { color: #3B82F6; fill: #3B82F6; }
+    .media-preview { width: 100%; border-radius: 12px; margin-top: 10px; max-height: 500px; object-fit: cover; background: #111; border: 1px solid #2f3336; }
+    .game-tag-post { display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.1); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.2); text-decoration: none; transition: 0.2s; }
+    .game-tag-post:hover { background: rgba(255, 255, 255, 0.15); }
+
+    /* Comentários */
+    .comments-box { background: #0a0a0a; padding: 10px; margin-top: 10px; border-radius: 8px; }
+    .comment-item { margin-bottom: 10px; border-bottom: 1px solid #2f3336; padding-bottom: 6px; position: relative; }
+    .comment-item:last-child { border-bottom: none; margin-bottom: 0; }
+    .comment-header { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .comment-actions { display: flex; gap: 12px; margin-top: 4px; margin-left: 26px; }
+    .comment-action-btn { background: none; border: none; color: #71767b; cursor: pointer; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+    .comment-action-btn.liked { color: #f43f5e; }
+    .replies-box { margin-left: 26px; margin-top: 8px; border-left: 2px solid #2f3336; padding-left: 8px; }
+    .reply-item { margin-bottom: 6px; font-size: 12px; }
+    .reply-input-box { margin-left: 26px; margin-top: 6px; display: none; gap: 6px; }
+    .comment-input-box { display: flex; gap: 8px; margin-top: 8px; }
+    
+    /* Dropdowns */
+    .dropdown-container { position: relative; display: inline-block; }
+    .dropdown-btn { background: none; border: none; color: #71767b; cursor: pointer; padding: 4px; display: flex; border-radius: 50%; transition: 0.2s; }
+    .dropdown-btn:hover { background: rgba(29, 155, 240, 0.1); color: #1d9bf0; }
+    .dropdown-menu { position: absolute; right: 0; top: 20px; background: #000; border: 1px solid #333; border-radius: 12px; width: 180px; z-index: 100; display: none; box-shadow: 0 0 15px rgba(255,255,255,0.1); overflow: hidden; }
+    .dropdown-menu.show { display: block; }
+    .menu-item { display: block; width: 100%; text-align: left; padding: 12px 16px; color: #e7e9ea; background: none; border: none; font-size: 15px; cursor: pointer; transition: 0.2s; }
+    .menu-item:hover { background: rgba(255,255,255,0.05); }
+    .menu-item.danger { color: #f4212e; }
+
+    /* =========================================
+       MODAL DE CRIAR POST (ATUALIZADO)
+       ========================================= */
+    .post-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(91, 112, 131, 0.4); z-index: 3000; justify-content: center; align-items: center; }
+    .post-modal-overlay.active { display: flex; }
+    .post-modal-box { background: #000; width: 100%; max-width: 600px; border-radius: 16px; border: 1px solid #333; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh; position: relative; }
+    .post-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #333; z-index: 10; background: #000; }
+    .post-modal-close { background: none; border: none; color: #e7e9ea; font-size: 20px; cursor: pointer; padding: 5px; width: 34px; height: 34px; border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+    .post-modal-close:hover { background: rgba(239, 243, 244, 0.1); }
+    .post-modal-body { padding: 15px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0; position: relative;}
+    .post-modal-textarea { width: 100%; background: transparent; border: none; color: #e7e9ea; font-size: 20px; resize: none; outline: none; min-height: 100px; font-family: 'Inter', sans-serif; line-height: 1.5; }
+    .post-modal-textarea::placeholder { color: #71767b; }
+    
+    /* --- NOVO DESIGN DO SELETOR DE JOGOS --- */
+    
+    /* Wrapper para posicionar o dropdown relativo ao botão */
+    .game-context-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+        z-index: 5;
+    }
+
+    /* 1. O Botão de Adicionar (Estado Vazio) */
+    #add-game-trigger {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border: 1px dashed #536471;
+        border-radius: 12px;
+        color: #71767b;
+        background: rgba(255,255,255,0.02);
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 8px;
+    }
+    #add-game-trigger:hover {
+        border-color: #1d9bf0;
+        color: #1d9bf0;
+        background: rgba(29, 155, 240, 0.08);
+    }
+
+    /* 2. O Container do Jogo Selecionado (Estado Preenchido) */
+    #modal-game-container {
+        display: none; /* Controlado via JS */
+        align-items: center;
+        gap: 8px;
+        padding: 4px;
+        margin-bottom: 12px;
+        animation: fadeIn 0.2s ease;
+    }
+    
+    #modal-game-tag { 
+        display: inline-flex; 
+        align-items: center; 
+        background: rgba(29, 155, 240, 0.15); 
+        color: #1d9bf0; 
+        padding: 6px 14px; 
+        border-radius: 20px; 
+        font-size: 15px; 
+        font-weight: 600; 
+        border: 1px solid rgba(29, 155, 240, 0.3);
+    }
+    
+    #remove-game-btn { 
+        background: rgba(255,255,255,0.1); 
+        border: none; 
+        color: #e7e9ea; 
+        cursor: pointer; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        padding: 6px; 
+        border-radius: 50%; 
+        transition: 0.2s;
+        flex-shrink: 0;
+    }
+    #remove-game-btn:hover { background: rgba(239, 68, 68, 0.2); color: #f43f5e; }
+
+    /* 3. O Dropdown de Busca (Overlay Flutuante) */
+    #modal-game-selector {
+        display: none; /* Controlado via JS */
+        position: absolute;
+        top: 100%; /* Logo abaixo do botão/container */
+        left: 0;
+        width: 100%;
+        background: #16181c;
+        border: 1px solid #333;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        z-index: 50;
+        max-height: 350px; 
+        overflow: hidden; 
+        flex-direction: column; 
+        padding: 12px;
+        animation: slideDown 0.2s ease;
+    }
+    
+    /* Animações */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    #modal-game-selector.active { display: flex; }
+    
+    #modal-game-input {
+        width: 100%; 
+        background: #000; 
+        border: 1px solid #333; 
+        border-radius: 10px;
+        padding: 12px; 
+        color: #fff; 
+        outline: none; 
+        font-size: 15px; 
+        margin-bottom: 8px; 
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+    #modal-game-input:focus { border-color: #1d9bf0; }
+    
+    #modal-game-results {
+        overflow-y: auto; 
+        flex: 1; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 2px; 
+        max-height: 250px;
+    }
+    
+    /* Scrollbar fina e elegante */
+    #modal-game-results::-webkit-scrollbar { width: 6px; }
+    #modal-game-results::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+    #modal-game-results::-webkit-scrollbar-track { background: transparent; }
+    
+    .modal-game-option {
+        padding: 12px; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        display: flex; 
+        align-items: center; 
+        gap: 12px;
+        transition: background 0.15s;
+    }
+    .modal-game-option:hover { background: rgba(255,255,255,0.08); }
+    
+    .modal-game-option-icon {
+        width: 36px; height: 36px; 
+        border-radius: 8px; 
+        background: rgba(29, 155, 240, 0.1); 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        color: #1d9bf0;
+    }
+
+    .post-modal-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; border-top: 1px solid #333; background: #000; position: relative; z-index: 20; }
+    .post-modal-actions { display: flex; gap: 4px; }
+    .post-modal-action-btn { background: none; border: none; color: #1d9bf0; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px; border-radius: 50%; transition: 0.2s; }
+    .post-modal-action-btn:hover { background: rgba(29, 155, 240, 0.1); }
+
+    /* Sidebar Direita */
+    .sidebar-right { display: none; width: 350px; padding: 12px 20px; height: 100vh; position: fixed; right: 0; top: 0; overflow-y: auto; z-index: 15; background: #000; }
+    .sidebar-right::-webkit-scrollbar { width: 6px; }
+    .sidebar-right::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    .widget-box { background: #16181c; border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; }
+    .widget-header { font-size: 20px; font-weight: 800; color: #e7e9ea; margin-bottom: 12px; }
+    .suggestion-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #2f3336; transition: 0.2s; }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: rgba(255,255,255,0.02); margin: 0 -16px; padding: 12px 16px; border-radius: 8px; }
+    .suggestion-info { display: flex; gap: 12px; align-items: center; flex: 1; cursor: pointer; }
+    .suggestion-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #333; }
+    .suggestion-text h4 { font-size: 15px; font-weight: 700; color: #e7e9ea; margin: 0; }
+    .suggestion-text p { font-size: 13px; color: #71767b; margin: 0; }
+    .follow-btn { background: #fff; color: #000; border: none; border-radius: 20px; padding: 6px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap; margin-left: 10px; }
+    .follow-btn:hover { opacity: 0.9; }
+    .follow-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    /* Onboarding Modal */
+    #onboardingModal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        background: #000;
+        z-index: 10000;
+        flex-direction: column;
+    }
+    #onboardingModal.active { display: flex; }
+
+    .onboarding-header {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #333;
+        position: relative;
+    }
+    
+    .onboarding-logo {
+        height: 30px;
+        object-fit: contain;
+    }
+    
+    .skip-btn {
+        position: absolute;
+        right: 20px;
+        background: none;
+        border: none;
+        color: #71767b;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .skip-btn:hover { color: #fff; text-decoration: underline; }
+
+    .onboarding-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .onboarding-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+    
+    .onboarding-subtitle {
+        font-size: 14px;
+        color: #71767b;
+        margin-bottom: 20px;
+        text-align: center;
+        max-width: 400px;
+    }
+
+    .onboarding-search {
+        width: 100%;
+        max-width: 500px;
+        background: #202327;
+        border: 1px solid #333;
+        border-radius: 20px;
+        padding: 12px 20px;
+        color: #fff;
+        font-size: 15px;
+        outline: none;
+        margin-bottom: 24px;
+        box-sizing: border-box;
+    }
+    .onboarding-search:focus { border-color: #1d9bf0; background: #000; }
+
+    .onboarding-games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 16px;
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .game-select-card {
+        aspect-ratio: 16/9;
+        background-color: #16181c;
+        background-size: cover;
+        background-position: center;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid transparent;
+    }
+    
+    .game-select-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+    
+    .game-select-card.selected {
+        border-color: #1d9bf0;
+        box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.3);
+    }
+
+    .game-select-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.2));
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 12px;
+    }
+
+    .game-logo-box {
+        position: absolute;
+        top: 10px; left: 10px;
+        width: 40px; height: 40px;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+        border-radius: 8px;
+        padding: 4px;
+        border: 1px solid rgba(255,255,255,0.1);
+        display: flex; align-items: center; justify-content: center;
+    }
+    
+    .game-logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .game-select-name {
+        font-weight: 700; font-size: 14px; color: #fff;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    
+    .check-icon {
+        position: absolute;
+        top: 10px; right: 10px;
+        background: #1d9bf0;
+        color: white;
+        border-radius: 50%;
+        width: 24px; height: 24px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 14px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: 0.2s;
+    }
+    
+    .game-select-card.selected .check-icon { opacity: 1; transform: scale(1); }
+
+    .onboarding-footer {
+        flex-shrink: 0;
+        padding: 16px 20px;
+        border-top: 1px solid #333;
+        background: #000;
+        display: flex;
+        justify-content: center;
+    }
+
+    .finish-onboarding-btn {
+        background: #fff;
+        color: #000;
+        border: none;
+        padding: 12px 40px;
+        border-radius: 9999px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.2s;
+        width: 100%;
+        max-width: 500px;
+    }
+    .finish-onboarding-btn:hover { opacity: 0.9; }
+    .finish-onboarding-btn:disabled { background: #333; color: #555; cursor: not-allowed; }
+
+    /* Modais Genéricos */
+    #customModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(91, 112, 131, 0.4); z-index: 4000; justify-content: center; align-items: center; }
+    .modal-box { background: #000; border: 1px solid #333; padding: 24px; border-radius: 16px; width: 320px; text-align: center; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
+    .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+    .modal-btn { padding: 10px 20px; border-radius: 9999px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; flex: 1; transition: 0.2s; }
+    .modal-btn.cancel { background: transparent; color: #e7e9ea; border: 1px solid #333; }
+    .modal-btn.cancel:hover { background: rgba(231, 233, 234, 0.1); }
+    .modal-btn.confirm { background: #f4212e; color: #fff; }
+    .modal-btn.confirm:hover { background: #d9121f; }
+    #toastNotification { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1d9bf0; border: 1px solid #1a8cd8; color: #fff; padding: 12px 24px; border-radius: 4px; opacity: 0; transition: opacity 0.3s; z-index: 5000; font-size: 14px; font-weight: 500; pointer-events: none; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    .logo-header { height: 30px; }
+    .loader { width: 24px; height: 24px; border: 2px solid #333; border-top-color: #1d9bf0; border-radius: 50%; animation: spin 0.6s linear infinite; margin: 20px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    ::-webkit-scrollbar { width: 0px; height: 0px; }
+    
+    @media (min-width: 1280px) { 
+      .bottom-nav { display: none; }
+      .sidebar-desktop { display: flex; }
+      .sidebar-right { display: block; }
+      .container { padding-bottom: 0; border-right: none; }
+      body { padding-left: 275px; padding-right: 350px; }
+    }
+    @media (min-width: 1000px) and (max-width: 1279px) {
+      .bottom-nav { display: none; }
+      .sidebar-desktop { display: flex; }
+      .container { padding-bottom: 0; }
+      body { padding-left: 275px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Onboarding Modal -->
+  <div id="onboardingModal">
+      <div class="onboarding-header">
+          <img src="logo.png" class="onboarding-logo" alt="HyperZone">
+          <button class="skip-btn" onclick="skipOnboarding()">Pular</button>
+      </div>
+      
+      <div class="onboarding-body">
+          <h1 class="onboarding-title">Bem-vindo(a) ao HyperZone</h1>
+          <p class="onboarding-subtitle">Personalize seu feed selecionando seus jogos favoritos.</p>
+          
+          <input type="text" id="onboardingSearch" class="onboarding-search" placeholder="Buscar jogos..." onkeyup="filterOnboardingGames()">
+          
+          <div id="onboardingGamesList" class="onboarding-games-grid">
+              <div class="loader"></div>
+          </div>
+      </div>
+
+      <div class="onboarding-footer">
+          <button id="finishOnboardingBtn" class="finish-onboarding-btn" onclick="finishOnboarding()" disabled>Continuar</button>
+      </div>
+  </div>
+
+  <!-- Sidebar Esquerda -->
+  <aside class="sidebar-desktop">
+    <div>
+      <img src="logo.png" class="sidebar-logo" alt="Logo">
+      <nav class="sidebar-nav">
+        <a href="inicio.html" class="sidebar-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span data-i18n="nav.home">Início</span>
+        </a>
+        <a href="busca.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span data-i18n="nav.search">Buscar</span>
+        </a>
+        <a href="mensagens.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="nav.messages">Mensagens</span>
+        </a>
+        <a href="perfil.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="nav.profile">Perfil</span>
+        </a>
+      </nav>
+      <button class="sidebar-btn-post" onclick="openPostModal()" data-i18n="btn.publish">Publicar</button>
+    </div>
+    <div style="padding-bottom: 20px;">
+       <a href="perfil.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; padding: 10px; border-radius: 9999px; transition: 0.2s;">
+       <div style="position:relative;">
+         <img id="myAvatarSidebar" src="usuario.jpg" class="avatar" style="width: 40px; height: 40px; border: 2px solid #333;" onerror="this.src='usuario.jpg'">
+       </div>
+       <div>
+          <div style="font-weight: 700; font-size: 15px;" id="sidebarName">Usuário</div>
+          <div style="color: #71767b; font-size: 15px;" id="sidebarUsername">@usuario</div>
+       </div>
+       </a>
+    </div>
+  </aside>
+
+  <!-- Sidebar Direita -->
+  <aside class="sidebar-right">
+      <div class="widget-box">
+          <div class="widget-header">Quem seguir</div>
+          <div id="suggestionsList">
+              <div class="loader"></div>
+          </div>
+      </div>
+  </aside>
+
+  <!-- Modal de Post (ATUALIZADO) -->
+  <div id="postModalOverlay" class="post-modal-overlay">
+    <div class="post-modal-box">
+      <div class="post-modal-header">
+        <button class="post-modal-close" onclick="closePostModal()">&times;</button>
+        <button id="modalPostBtn" onclick="createPost()" style="background: #1d9bf0; color: #fff; border: none; padding: 8px 16px; border-radius: 9999px; font-weight: 700; font-size: 15px; cursor: pointer; opacity: 0.5;" disabled data-i18n="btn.publish">Publicar</button>
+      </div>
+      <div class="post-modal-body">
+        <div style="display: flex; gap: 12px;">
+            <img id="modalAvatar" src="usuario.jpg" class="avatar">
+            <div style="flex: 1; display: flex; flex-direction: column; width: 100%;">
+                
+                <!-- NOVO WRAPPER DO SELETOR -->
+                <div id="game-context-wrapper" class="game-context-wrapper">
+                    
+                    <!-- TRIGGER (Botão Vazio) -->
+                    <div id="add-game-trigger" onclick="openGameSelector()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Adicionar jogo
+                    </div>
+
+                    <!-- SELECTED (Jogo Selecionado) -->
+                    <div id="modal-game-container">
+                        <div id="modal-game-tag"></div>
+                        <button id="remove-game-btn" title="Remover jogo" onclick="removeGameFromModal()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- DROPDOWN (Busca Flutuante) -->
+                    <div id="modal-game-selector">
+                        <input type="text" id="modal-game-input" placeholder="Buscar jogo (ex: Valorant)..." onkeyup="filterModalGames(event)">
+                        <div id="modal-game-results">
+                            <!-- Lista preenchida via JS -->
+                        </div>
+                    </div>
+
+                </div>
+                <!-- FIM WRAPPER -->
+
+                <textarea id="postContent" class="post-modal-textarea" placeholder="O que está acontecendo no jogo?" data-i18n-placeholder="post.placeholder_new" oninput="checkPostInput()"></textarea>
+                
+                <div id="previewContainer" style="display: none; margin-top: 10px; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #333;">
+                    <img id="mediaPreviewImg" style="width: 100%; display: none;">
+                    <video id="mediaPreviewVideo" controls style="width: 100%; display: none;"></video>
+                    <button onclick="clearMedia()" style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;">&times;</button>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="post-modal-footer">
+        <div class="post-modal-actions">
+            <label class="post-modal-action-btn" title="Imagem">
+                <input type="file" accept="image/*" id="imageInput" style="display: none;" onchange="handleMedia(event, 'image')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </label>
+            <label class="post-modal-action-btn" title="Vídeo">
+                <input type="file" accept="video/*" id="videoInput" style="display: none;" onchange="handleMedia(event, 'video')">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação -->
+  <div id="customModal">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle" style="font-size: 20px; font-weight: 800; color: #e7e9ea;">Excluir</div>
+      <div class="modal-text" id="modalText" style="color: #e7e9ea; margin-top: 12px; font-size: 15px;">Tem certeza?</div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeModal()" data-i18n="btn.cancel">Cancelar</button>
+        <button class="modal-btn confirm" id="modalConfirmBtn" data-i18n="btn.confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification"></div>
+
+  <!-- Feed Central -->
+  <div class="container">
+    <header style="position: sticky; top: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); border-bottom: 1px solid #333; padding: 12px 16px; text-align: center; z-index: 10;">
+      <img src="logo.png" class="logo-header" alt="HyperZone">
+    </header>
+    <div id="feedContainer" style="min-height: 200px;"></div>
+  </div>
+  
+  <!-- Navegação Mobile -->
+  <nav class="bottom-nav">
+    <a href="inicio.html" class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="nav.home">Início</span>
+    </a>
+    <a href="busca.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span data-i18n="nav.search">Buscar</span>
+    </a>
+    <div style="position:relative; top: -20px;">
+        <button onclick="openPostModal()" style="background: #1d9bf0; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(29, 155, 240, 0.3); cursor: pointer;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+    </div>
+    <a href="mensagens.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-i18n="nav.messages">Mensagens</span>
+    </a>
+    <a href="perfil.html" class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="nav.profile">Perfil</span>
+    </a>
+  </nav>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    const DEFAULT_IMG = 'usuario.jpg';
+    let user = JSON.parse(localStorage.getItem('hz_user'));
+    let mediaData = null; 
+    let mediaType = null;
+    let onboardingSelection = new Set();
+    let allGamesCache = [];
+    let gameToPost = null;
+
+    if (!user) window.location.href = 'index.html';
+    
+    document.getElementById('modalAvatar').src = user.avatar || DEFAULT_IMG;
+    document.getElementById('myAvatarSidebar').src = user.avatar || DEFAULT_IMG;
+    document.getElementById('sidebarName').innerText = user.name;
+    document.getElementById('sidebarUsername').innerText = '@' + user.username;
+
+    const translations = {
+      'pt-BR': {
+        'page.home': 'Início | HyperZone',
+        'nav.home': 'Início', 'nav.messages': 'Mensagens', 'nav.search': 'Buscar', 'nav.profile': 'Perfil',
+        'post.placeholder_new': 'O que está acontecendo?',
+        'btn.publish': 'Publicar', 'btn.sending': 'Enviando...', 'btn.cancel': 'Cancelar', 'btn.confirm': 'Confirmar', 'btn.send': 'Enviar',
+        'feed.empty': 'Nenhum post ainda. Seja o primeiro!',
+        'menu.delete_post': 'Excluir Post', 'menu.not_interested': 'Não tenho interesse', 'menu.report': 'Denunciar', 'menu.delete': 'Excluir',
+        'action.reply': 'Responder',
+        'input.reply': 'Responder...', 'input.comment': 'Comentar...',
+        'modal.delete_title': 'Excluir',
+        'modal.delete_post_text': 'Tem certeza que deseja excluir esta publicação?',
+        'modal.delete_comment_text': 'Tem certeza que deseja excluir este comentário?',
+        'modal.report_post_text': 'Deseja denunciar este post?',
+        'modal.report_comment_text': 'Deseja denunciar este comentário?',
+        'toast.connection_error': 'Erro de conexão', 'toast.post_deleted': 'Publicação excluída', 
+        'toast.post_hidden': 'Postagem ocultada', 'toast.report_sent': 'Denúncia enviada',
+        'sidebar.suggestions': 'Quem seguir',
+        'btn.follow': 'Seguir', 'btn.following': 'Seguindo',
+        'onboarding.welcome': 'Bem-vindo(a) ao HyperZone',
+        'onboarding.desc': 'Personalize seu feed selecionando seus jogos favoritos.',
+        'onboarding.continue': 'Continuar',
+        'onboarding.skip': 'Pular',
+        'onboarding.search': 'Buscar jogos...'
+      },
+      'en': {
+        'page.home': 'Home | HyperZone',
+        'nav.home': 'Home', 'nav.messages': 'Messages', 'nav.search': 'Search', 'nav.profile': 'Profile',
+        'post.placeholder_new': "What's happening?",
+        'btn.publish': 'Post', 'btn.sending': 'Sending...', 'btn.cancel': 'Cancel', 'btn.confirm': 'Confirm', 'btn.send': 'Send',
+        'feed.empty': 'No posts yet. Be the first!',
+        'menu.delete_post': 'Delete Post', 'menu.not_interested': 'Not interested', 'menu.report': 'Report', 'menu.delete': 'Delete',
+        'action.reply': 'Reply',
+        'input.reply': 'Reply...', 'input.comment': 'Comment...',
+        'modal.delete_title': 'Delete',
+        'modal.delete_post_text': 'Are you sure you want to delete this post?',
+        'modal.delete_comment_text': 'Are you sure you want to delete this comment?',
+        'modal.report_post_text': 'Do you want to report this post?',
+        'modal.report_comment_text': 'Do you want to report this comment?',
+        'toast.connection_error': 'Connection error', 'toast.post_deleted': 'Post deleted', 
+        'toast.post_hidden': 'Post hidden', 'toast.report_sent': 'Report sent',
+        'sidebar.suggestions': 'Who to follow',
+        'btn.follow': 'Follow', 'btn.following': 'Following',
+        'onboarding.welcome': 'Welcome to HyperZone',
+        'onboarding.desc': 'Customize your experience by selecting your favorite games.',
+        'onboarding.continue': 'Continue',
+        'onboarding.skip': 'Skip',
+        'onboarding.search': 'Search games...'
+      }
+    };
+
+    function getDict() { return translations[user.language || 'pt-BR']; }
+
+    function applyLanguage(lang) {
+      const dict = translations[lang] || translations['pt-BR'];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerText = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      const titleKey = document.querySelector('title')?.getAttribute('data-i18n');
+      if(titleKey && dict[titleKey]) document.title = dict[titleKey];
+      
+      const header = document.querySelector('.widget-header');
+      if(header) header.innerText = dict['sidebar.suggestions'];
+      
+      const skipBtn = document.querySelector('.skip-btn');
+      if(skipBtn) skipBtn.innerText = dict['onboarding.skip'];
+      
+      const finishBtn = document.getElementById('finishOnboardingBtn');
+      if(finishBtn) finishBtn.innerText = dict['onboarding.continue'];
+      
+      const searchInput = document.getElementById('onboardingSearch');
+      if(searchInput) searchInput.placeholder = dict['onboarding.search'];
+    }
+
+    applyLanguage(user.language || 'pt-BR');
+
+    async function ensureGamesLoaded() {
+      if (allGamesCache.length === 0) {
+        try {
+          const res = await fetch(`${API}/games`);
+          allGamesCache = await res.json();
+        } catch (e) {
+          console.error("Erro ao carregar jogos para o seletor:", e);
+        }
+      }
+      return allGamesCache;
+    }
+
+    async function initPage() {
+      await ensureGamesLoaded(); // Aguarda o cache carregar antes de prosseguir
+      await checkUrlParamsForGame();
+      const hasDoneOnboarding = localStorage.getItem('hz_onboarding_done');
+      if (!hasDoneOnboarding) {
+        await startOnboarding();
+      }
+      loadFeed();
+    }
+    initPage();
+
+    /* ==============================
+       LÓGICA DO SELETOR DE JOGOS NO MODAL (Inalterada)
+       ============================== */
+    function openGameSelector() {
+      const selector = document.getElementById('modal-game-selector');
+      const input = document.getElementById('modal-game-input');
+      
+      if (selector.style.display === 'flex') {
+        selector.style.display = 'none';
+      } else {
+        ensureGamesLoaded().then(() => {
+          selector.classList.add('active');
+          selector.style.display = 'flex';
+          input.value = '';
+          input.focus();
+          renderModalGameList(allGamesCache);
+        });
+      }
+    }
+
+    function filterModalGames(event) {
+      const query = event.target.value.toLowerCase();
+      const filtered = allGamesCache.filter(g => g.name.toLowerCase().includes(query));
+      renderModalGameList(filtered);
+    }
+
+    function renderModalGameList(games) {
+      const list = document.getElementById('modal-game-results');
+      if (games.length === 0) {
+        list.innerHTML = '<div style="padding:10px; color:#777; text-align:center; font-size:13px;">Nenhum jogo encontrado.</div>';
+        return;
+      }
+      
+      const displayGames = games.slice(0, 10);
+
+      list.innerHTML = displayGames.map(g => `
+        <div class="modal-game-option" onclick="selectGameFromModal(${JSON.stringify(g).replace(/"/g, '&quot;')})">
+            <div class="modal-game-option-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/></svg>
+            </div>
+            <div>
+                <div style="font-weight:600; font-size:15px; color:#e7e9ea;">${g.name}</div>
+                <div style="font-size:13px; color:#71767b;">${g.genre || ''} · ${g.year || ''}</div>
+            </div>
+        </div>
+      `).join('');
+    }
+
+    function selectGameFromModal(game) {
+      setGameForPost(game);
+      const selector = document.getElementById('modal-game-selector');
+      selector.style.display = 'none';
+      selector.classList.remove('active');
+      checkPostInput();
+    }
+
+    async function checkUrlParamsForGame() {
+        const params = new URLSearchParams(window.location.search);
+        const gameId = params.get('gameId');
+
+        if (gameId) {
+            try {
+                const res = await fetch(`${API}/games/${gameId}`);
+                if (res.ok) {
+                    const game = await res.json();
+                    setGameForPost(game);
+                    openPostModal();
+                    window.history.replaceState({}, document.title, "inicio.html");
+                }
+            } catch (err) {
+                console.error("Erro ao carregar jogo da URL:", err);
+            }
+        }
+    }
+
+    function setGameForPost(game) {
+        gameToPost = game;
+        const container = document.getElementById('modal-game-container');
+        const trigger = document.getElementById('add-game-trigger');
+        const tag = document.getElementById('modal-game-tag');
+        
+        trigger.style.display = 'none';
+        
+        container.style.display = 'flex';
+        tag.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            ${game.name}
+        `;
+        
+        const textarea = document.getElementById('postContent');
+        textarea.placeholder = `O que está acontecendo em ${game.name}?`;
+        checkPostInput();
+    }
+
+    function removeGameFromModal() {
+        gameToPost = null;
+        document.getElementById('modal-game-container').style.display = 'none';
+        document.getElementById('add-game-trigger').style.display = 'inline-flex';
+        document.getElementById('postContent').placeholder = getDict()['post.placeholder_new'];
+        checkPostInput();
+    }
+
+    /* ==============================
+       ONBOARDING LÓGICA
+       ============================== */
+    async function startOnboarding() {
+      const modal = document.getElementById('onboardingModal');
+      const list = document.getElementById('onboardingGamesList');
+      modal.classList.add('active');
+      
+      try {
+        const res = await fetch(`${API}/games`);
+        allGamesCache = await res.json();
+        renderOnboardingGames(allGamesCache);
+      } catch (e) {
+        list.innerHTML = '<p style="color: #71767b; grid-column: 1/-1; text-align:center;">Erro ao carregar jogos.</p>';
+        document.getElementById('finishOnboardingBtn').disabled = false;
+      }
+    }
+
+    function getGradientForGame(name) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const c1 = `hsl(${Math.abs(hash) % 360}, 60%, 25%)`;
+        const c2 = `hsl(${Math.abs(hash + 40) % 360}, 60%, 15%)`;
+        return `linear-gradient(135deg, ${c1}, ${c2})`;
+    }
+
+    function filterOnboardingGames() {
+        const query = document.getElementById('onboardingSearch').value.toLowerCase();
+        const filtered = allGamesCache.filter(g => g.name.toLowerCase().includes(query));
+        renderOnboardingGames(filtered);
+    }
+
+    function renderOnboardingGames(games) {
+        const list = document.getElementById('onboardingGamesList');
+        if (games.length === 0) {
+            list.innerHTML = '<p style="color: #71767b; grid-column: 1/-1; text-align:center; margin-top: 20px;">Nenhum jogo encontrado.</p>';
+            return;
+        }
+
+        const gamepadIcon = `
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.8; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));">
+                <rect x="2" y="6" width="20" height="12" rx="2" ry="2"></rect>
+                <path d="M6 12h4"></path>
+                <path d="M8 10v4"></path>
+                <circle cx="17" cy="12" r="1.5"></circle>
+                <circle cx="13" cy="12" r="1.5"></circle>
+            </svg>
+        `;
+
+        list.innerHTML = games.map(g => {
+            const hasImage = g.image && g.image.length > 5;
+            let bgStyle = '';
+            let cardContent = '';
+
+            if (hasImage) {
+                const bgImage = g.image; 
+                bgStyle = `background-image: url('${bgImage}');`;
+                cardContent = `
+                    <div class="game-select-overlay">
+                        <div class="game-select-name">${g.name}</div>
+                    </div>
+                    ${g.logo ? `
+                    <div class="game-logo-box">
+                        <img src="${g.logo}" alt="Logo">
+                    </div>` : ''}
+                `;
+            } else {
+                const gradient = getGradientForGame(g.name);
+                bgStyle = `background: ${gradient}; border: 1px solid rgba(255,255,255,0.1);`;
+                cardContent = `
+                    <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; text-align: center;">
+                        ${gamepadIcon}
+                        <div style="font-weight: 700; font-size: 15px; color: #fff; margin-top: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.2;">
+                            ${g.name}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+            <div class="game-select-card" id="game-card-${g.id}" onclick="toggleGameSelection('${g.id}')" 
+                 style="${bgStyle}">
+                ${cardContent}
+                <div class="check-icon">✓</div>
+            </div>
+        `}).join('');
+    }
+
+    function toggleGameSelection(gameId) {
+      const card = document.getElementById(`game-card-${gameId}`);
+      const btn = document.getElementById('finishOnboardingBtn');
+      if (onboardingSelection.has(gameId)) {
+        onboardingSelection.delete(gameId);
+        card.classList.remove('selected');
+      } else {
+        onboardingSelection.add(gameId);
+        card.classList.add('selected');
+      }
+      btn.disabled = onboardingSelection.size === 0;
+    }
+
+    function finishOnboarding() {
+      localStorage.setItem('hz_fav_games', JSON.stringify([...onboardingSelection]));
+      localStorage.setItem('hz_onboarding_done', 'true');
+      document.getElementById('onboardingModal').classList.remove('active');
+      loadFeed();
+    }
+
+    function skipOnboarding() {
+        localStorage.setItem('hz_fav_games', JSON.stringify([]));
+        localStorage.setItem('hz_onboarding_done', 'true');
+        document.getElementById('onboardingModal').classList.remove('active');
+        loadFeed();
+    }
+
+    /* ==============================
+       FEED & SIDEBAR
+       ============================== */
+    window.addEventListener('click', (e) => {
+        if (!e.target.closest('.dropdown-container')) {
+            document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
+        }
+        if (!e.target.closest('#game-context-wrapper')) {
+            document.getElementById('modal-game-selector').style.display = 'none';
+            document.getElementById('modal-game-selector').classList.remove('active');
+        }
+    });
+
+    function renderSidebarSuggestions(users) {
+      const list = document.getElementById('suggestionsList');
+      if (!list) return;
+      if (!users || users.length === 0) {
+        list.innerHTML = `<div style="padding: 20px 0; color: #71767b; text-align: center; font-size: 14px;">Nenhuma sugestão no momento.</div>`;
+        return;
+      }
+      const dict = getDict();
+      const myFollowing = JSON.parse(localStorage.getItem('hz_following') || '[]');
+
+      list.innerHTML = users.map(u => {
+        const isFollowingBackend = u.followers && u.followers.some(f => (f._id || f) == user.id);
+        const isFollowingLocal = myFollowing.includes(u._id);
+        const isFollowing = isFollowingBackend || isFollowingLocal;
+
+        return `
+        <div class="suggestion-item">
+             <div class="suggestion-info" onclick="window.location.href='perfil.html?id=${u._id}'">
+                <img src="${u.avatar || DEFAULT_IMG}" class="suggestion-avatar" onerror="this.src='${DEFAULT_IMG}'">
+                <div class="suggestion-text">
+                    <h4>${u.name || 'Usuário'}</h4>
+                    <p>@${u.username}</p>
+                </div>
+             </div>
+             <button class="follow-btn" 
+                     data-following="${isFollowing}"
+                     onclick="toggleFollow(this, '${u._id}')"
+                     style="${isFollowing ? 'background: transparent; color: #fff; border: 1px solid #536471;' : ''}">
+                ${isFollowing ? dict['btn.following'] : dict['btn.follow']}
+             </button>
+        </div>
+      `}).join('');
+    }
+
+    async function toggleFollow(btn, targetId) {
+        const dict = getDict();
+        btn.disabled = true;
+        const isCurrentlyFollowing = btn.getAttribute('data-following') === 'true';
+        
+        try {
+            const res = await fetch(`${API}/user/follow/${targetId}`, {
+                method: 'PUT', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    userId: user.id || user._id 
+                })
+            });
+
+            if (res.ok) {
+                const newIsFollowing = !isCurrentlyFollowing;
+                btn.setAttribute('data-following', newIsFollowing.toString());
+                
+                if (newIsFollowing) {
+                    btn.innerText = dict['btn.following'];
+                    btn.style.background = 'transparent';
+                    btn.style.color = '#fff';
+                    btn.style.border = '1px solid #536471';
+                    showToast('Seguindo!', 'success');
+                } else {
+                    btn.innerText = dict['btn.follow'];
+                    btn.style.background = '#fff';
+                    btn.style.color = '#000';
+                    btn.style.border = 'none';
+                    showToast('Deixou de seguir.', 'success');
+                }
+
+                let myFollowing = JSON.parse(localStorage.getItem('hz_following') || '[]');
+                if (newIsFollowing) {
+                    if (!myFollowing.includes(targetId)) myFollowing.push(targetId);
+                } else {
+                    myFollowing = myFollowing.filter(id => id !== targetId);
+                }
+                localStorage.setItem('hz_following', JSON.stringify(myFollowing));
+
+            } else {
+                showToast(dict['toast.connection_error']);
+                console.error('Erro no servidor ao seguir:', await res.text());
+            }
+
+        } catch (err) {
+            console.error('Erro de rede:', err);
+            showToast(dict['toast.connection_error']);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function loadFeed() {
+      const dict = getDict();
+      const container = document.getElementById('feedContainer');
+      try {
+        const res = await fetch(`${API}/posts`);
+        let posts = await res.json();
+        posts = posts.filter(p => p.userId);
+        
+        const suggestions = [];
+        const seenIds = new Set([user.id]);
+        posts.forEach(p => {
+            if (p.userId && p.userId._id && !seenIds.has(p.userId._id)) {
+                suggestions.push(p.userId);
+                seenIds.add(p.userId._id);
+            }
+        });
+        renderSidebarSuggestions(suggestions.slice(0, 5));
+
+        const favIds = JSON.parse(localStorage.getItem('hz_fav_games') || '[]');
+        if (favIds.length > 0) {
+            posts.sort((a, b) => {
+                // Helper para extrair o ID do jogo de forma robusta
+                const getGameId = (post) => {
+                    if (!post.game) return null;
+                    if (typeof post.game === 'string') return post.game;
+                    if (typeof post.game === 'object') return post.game.id || post.game._id;
+                    return null;
+                };
+
+                const aId = getGameId(a);
+                const bId = getGameId(b);
+                
+                const aFav = aId && favIds.includes(String(aId));
+                const bFav = bId && favIds.includes(String(bId));
+                return (bFav ? 1 : 0) - (aFav ? 1 : 0);
+            });
+        }
+
+        if(posts.length === 0) {
+          container.innerHTML = `<p style="color: #71767b; text-align: center; padding: 40px;">${dict['feed.empty']}</p>`;
+          return;
+        }
+
+        container.innerHTML = posts.map(p => {
+          let mediaHtml = '';
+          if (p.media && p.mediaType === 'image') mediaHtml = `<img src="${p.media}" class="media-preview">`;
+          else if (p.media && p.mediaType === 'video') mediaHtml = `<video src="${p.media}" class="media-preview" controls></video>`;
+
+          // Lógica robusta para renderizar o jogo
+          let gameHtml = '';
+          let gameName = '';
+          let gameIdDisplay = '';
+
+          if (p.game) {
+              if (typeof p.game === 'string') {
+                  // Caso: Backend retornou apenas o ID
+                  const foundGame = allGamesCache.find(g => g.id == p.game || g._id == p.game);
+                  if (foundGame) {
+                      gameName = foundGame.name || foundGame.title;
+                      gameIdDisplay = foundGame.id || foundGame._id;
+                  }
+              } else if (typeof p.game === 'object') {
+                  // Caso: Backend retornou o objeto (parcial ou completo)
+                  gameName = p.game.name || p.game.title;
+                  gameIdDisplay = p.game.id || p.game._id;
+              }
+          }
+
+          if (gameName) {
+              const metaParts = [];
+              // Se p.game for objeto, tenta pegar gênero/ano dele. Se for string (ID), tenta pegar do cache
+              const gameObjForMeta = typeof p.game === 'object' ? p.game : allGamesCache.find(g => (g.id == p.game || g._id == p.game));
+              if (gameObjForMeta) {
+                  if (gameObjForMeta.genre) metaParts.push(gameObjForMeta.genre);
+                  if (gameObjForMeta.year) metaParts.push(gameObjForMeta.year);
+              }
+              gameHtml = `<div class="game-tag-post">${gameName}${metaParts.length ? ' · ' + metaParts.join(' · ') : ''}</div>`;
+          }
+
+          const isOwner = p.userId._id == user.id;
+          const commentsHtml = p.comments.map(c => {
+              const cu = c.userId || {};
+              const isCommentLiked = c.likedBy && c.likedBy.includes(user.id);
+              const isCommentOwner = (cu._id || c.userId) == user.id;
+              const repliesHtml = (c.replies || []).map(r => {
+                  const ru = r.userId || {};
+                  return `<div class="reply-item"><span style="font-weight:600;color:#e7e9ea;">${ru.name || 'User'}</span> <span style="color:#8b98a5;">${r.text}</span></div>`;
+              }).join('');
+              const commentMenu = `
+                <div class="dropdown-container" style="margin-left:auto;">
+                  <button class="dropdown-btn" onclick="toggleMenu(event,'menu-c-${c._id}')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                  </button>
+                  <div id="menu-c-${c._id}" class="dropdown-menu">
+                    ${isCommentOwner ? `<button class="menu-item danger" onclick="deleteComment('${p._id}','${c._id}')">${dict['menu.delete']}</button>` : ''}
+                    <button class="menu-item" onclick="reportComment('${p._id}','${c._id}')">${dict['menu.report']}</button>
+                  </div>
+                </div>`;
+              return `
+                <div class="comment-item">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div class="comment-header">
+                      <img src="${cu.avatar || DEFAULT_IMG}" style="width:20px;height:20px;border-radius:50%;" onerror="this.src='${DEFAULT_IMG}'">
+                      <span style="font-size:12px;font-weight:600;color:#e7e9ea;">${cu.name || 'User'}</span>
+                    </div>
+                    ${commentMenu}
+                  </div>
+                  <div style="margin-left:26px;font-size:13px;color:#e7e9ea;">${c.text}</div>
+                  <div class="comment-actions">
+                    <button class="comment-action-btn ${isCommentLiked?'liked':''}" onclick="likeComment('${p._id}','${c._id}')">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="${isCommentLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      ${c.likes||0}
+                    </button>
+                    <button class="comment-action-btn" onclick="toggleReplyInput('${p._id}','${c._id}')">${dict['action.reply']}</button>
+                  </div>
+                  ${c.replies && c.replies.length > 0 ? `<div class="replies-box">${repliesHtml}</div>` : ''}
+                  <div id="reply-input-${p._id}-${c._id}" class="reply-input-box">
+                    <input type="text" placeholder="${dict['input.reply']}" id="reply-text-${p._id}-${c._id}" style="flex:1;background:#0d0d0d;border:none;padding:4px 8px;border-radius:12px;color:#e7e9ea;font-size:12px;">
+                    <button onclick="replyComment('${p._id}','${c._id}')" style="color:#3B82F6;background:none;border:none;font-size:12px;">${dict['btn.send']}</button>
+                  </div>
+                </div>`;
+          }).join('');
+
+          const isLiked = p.likedBy.includes(user.id);
+          const isSaved = p.savedBy && p.savedBy.includes(user.id); 
+          const isReposted = p.repostedBy && p.repostedBy.includes(user.id);
+          const hasCommented = p.comments.some(c => (c.userId?._id || c.userId) == user.id);
+
+          const postMenu = `
+            <div class="dropdown-container">
+              <button class="dropdown-btn" onclick="toggleMenu(event,'menu-p-${p._id}')">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </button>
+              <div id="menu-p-${p._id}" class="dropdown-menu">
+                ${isOwner ? `<button class="menu-item danger" onclick="deletePost('${p._id}')">${dict['menu.delete_post']}</button>` : ''}
+                ${!isOwner ? `<button class="menu-item" onclick="hidePost('${p._id}')">${dict['menu.not_interested']}</button>` : ''}
+                ${!isOwner ? `<button class="menu-item" onclick="reportPost('${p._id}')">${dict['menu.report']}</button>` : ''}
+              </div>
+            </div>`;
+
+          return `
+            <div class="post-box" id="post-${p._id}">
+              <img src="${p.userId?.avatar || DEFAULT_IMG}" class="avatar" onerror="this.src='${DEFAULT_IMG}'">
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><span style="font-weight:700;font-size:15px;">${p.userId?.name || 'User'}</span> <span style="color:#71767b;font-size:15px;">@${p.userId?.username}</span></div>
+                  ${postMenu}
+                </div>
+                ${gameHtml}
+                <p style="margin:4px 0;font-size:15px;white-space:pre-wrap;">${p.content}</p>
+                ${mediaHtml}
+                ${p.comments.length > 0 ? `<div class="comments-box">${commentsHtml}</div>` : ''}
+                <div class="actions">
+                  <button class="action-btn ${isLiked?'active':''}" onclick="like('${p._id}')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span>${p.likes}</span>
+                  </button>
+                  <button class="action-btn ${hasCommented?'commented':''}" onclick="toggleCommentInput('${p._id}')">
+                    <svg width="18" height="18" fill="${hasCommented?'currentColor':'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>${p.comments.length}</span>
+                  </button>
+                  <button class="action-btn ${isSaved?'saved':''}" onclick="savePost('${p._id}',this)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    <span>${p.saves||0}</span>
+                  </button>
+                  <button class="action-btn ${isReposted?'reposted':''}" onclick="repost('${p._id}',this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <span>${p.reposts||0}</span>
+                  </button>
+                </div>
+                <div id="comment-input-${p._id}" style="display:none;" class="comment-input-box">
+                  <input type="text" placeholder="${dict['input.comment']}" id="text-${p._id}" style="flex:1;background:#0d0d0d;border:none;padding:8px 12px;border-radius:20px;color:#e7e9ea;font-size:15px;">
+                  <button onclick="comment('${p._id}')" style="color:#1d9bf0;background:none;border:none;font-weight:700;font-size:15px;">${dict['btn.send']}</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch(err) {
+        console.error(err);
+        container.innerHTML = `<p style="color:#71767b;text-align:center;padding:40px;">${dict['toast.connection_error']}</p>`;
+      }
+    }
+
+    function openPostModal() {
+      document.getElementById('postModalOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('postContent').focus();
+      
+      if (!gameToPost) {
+          document.getElementById('add-game-trigger').style.display = 'inline-flex';
+      }
+      checkPostInput();
+    }
+
+    function closePostModal() {
+      document.getElementById('postModalOverlay').classList.remove('active');
+      document.body.style.overflow = 'auto';
+      document.getElementById('postContent').value = '';
+      removeGameFromModal();
+      clearMedia();
+    }
+
+    function checkPostInput() {
+      const content = document.getElementById('postContent').value.trim();
+      const btn = document.getElementById('modalPostBtn');
+      if (content || mediaData) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+      }
+    }
+
+    function handleMedia(event, type) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        mediaData = e.target.result; mediaType = type;
+        const preview = document.getElementById('previewContainer');
+        const img = document.getElementById('mediaPreviewImg');
+        const vid = document.getElementById('mediaPreviewVideo');
+        preview.style.display = 'block';
+        if(type === 'image') {
+          img.src = mediaData; img.style.display = 'block'; vid.style.display = 'none';
+        } else {
+          vid.src = mediaData; vid.style.display = 'block'; img.style.display = 'none';
+        }
+        checkPostInput();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearMedia() { 
+      mediaData = null; mediaType = null; 
+      document.getElementById('previewContainer').style.display = 'none';
+      document.getElementById('imageInput').value = ""; 
+      document.getElementById('videoInput').value = "";
+      checkPostInput();
+    }
+
+    async function createPost() {
+      const dict = getDict();
+      const content = document.getElementById('postContent').value.trim();
+      if (!content && !mediaData) return;
+      
+      const btn = document.getElementById('modalPostBtn'); 
+      btn.innerText = dict['btn.sending']; 
+      btn.disabled = true;
+
+      // Log para debug (abra o console F12 para ver o que está sendo enviado)
+      console.log("Enviando Post com Jogo:", gameToPost);
+      
+      try {
+        await fetch(`${API}/posts`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: user.id, 
+            content, 
+            media: mediaData, 
+            mediaType: mediaType, 
+            game: gameToPost 
+          })
+        });
+        closePostModal();
+        loadFeed();
+      } catch(err) { 
+        console.error(err); 
+        showToast(dict['toast.connection_error']); 
+      }
+      
+      btn.innerText = dict['btn.publish']; 
+      btn.disabled = false;
+    }
+
+    function toggleMenu(event, menuId) {
+      event.stopPropagation();
+      document.querySelectorAll('.dropdown-menu').forEach(m => { if(m.id !== menuId) m.classList.remove('show'); });
+      document.getElementById(menuId).classList.toggle('show');
+    }
+    function showModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalText').innerText = message;
+      document.getElementById('customModal').style.display = 'flex';
+      const btn = document.getElementById('modalConfirmBtn');
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+      newBtn.addEventListener('click', () => { onConfirm(); closeModal(); });
+    }
+    function closeModal() { document.getElementById('customModal').style.display = 'none'; }
+    function showToast(message, type = 'error') {
+      const toast = document.getElementById('toastNotification');
+      toast.innerText = message; 
+      toast.style.opacity = 1;
+      if(type === 'success') toast.style.backgroundColor = '#00C853';
+      else toast.style.backgroundColor = '#1d9bf0';
+      setTimeout(() => { toast.style.opacity = 0; }, 3000);
+    }
+
+    async function like(id) {
+      await fetch(`${API}/posts/like/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+      loadFeed();
+    }
+    function toggleCommentInput(id) {
+      const el = document.getElementById(`comment-input-${id}`);
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+    async function comment(id) {
+      const text = document.getElementById(`text-${id}`).value;
+      if(!text) return;
+      await fetch(`${API}/posts/comment/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id, text }) });
+      loadFeed();
+    }
+    function deletePost(id) {
+      const dict = getDict();
+      showModal(dict['modal.delete_title'], dict['modal.delete_post_text'], async () => {
+        const res = await fetch(`${API}/posts/${id}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+        if(res.ok) { showToast(dict['toast.post_deleted'], 'success'); loadFeed(); }
+      });
+    }
+    function deleteComment(postId, commentId) {
+      const dict = getDict();
+      showModal(dict['modal.delete_title'], dict['modal.delete_comment_text'], async () => {
+        const res = await fetch(`${API}/posts/comment/${postId}/${commentId}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+        if(res.ok) loadFeed();
+      });
+    }
+    async function hidePost(id) {
+      const dict = getDict();
+      await fetch(`${API}/posts/hide/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+      const el = document.getElementById(`post-${id}`);
+      if(el) el.style.display = 'none';
+      showToast(dict['toast.post_hidden'], 'success');
+    }
+    async function reportPost(id) {
+      const dict = getDict();
+      showModal(dict['menu.report'], dict['modal.report_post_text'], async () => {
+        await fetch(`${API}/posts/report/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+        showToast(dict['toast.report_sent'], 'success');
+      });
+    }
+    function reportComment(postId, commentId) {
+      const dict = getDict();
+      showModal(dict['menu.report'], dict['modal.report_comment_text'], async () => { showToast(dict['toast.report_sent'], 'success'); });
+    }
+    async function repost(id, btn) {
+      const res = await fetch(`${API}/posts/repost/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+      const data = await res.json();
+      if (res.ok) {
+        const countSpan = btn.querySelector('span'); const svg = btn.querySelector('svg');
+        countSpan.innerText = data.reposts || 0;
+        const isNow = data.repostedBy && data.repostedBy.includes(user.id);
+        if (isNow) { btn.classList.add('reposted'); svg.setAttribute('fill','currentColor'); }
+        else { btn.classList.remove('reposted'); svg.setAttribute('fill','none'); }
+      }
+    }
+    async function savePost(postId, btn) {
+      const res = await fetch(`${API}/user/save/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+      const data = await res.json();
+      if (res.ok) {
+        const countSpan = btn.querySelector('span'); const svg = btn.querySelector('svg');
+        countSpan.innerText = data.saves || 0;
+        if (data.saved) { btn.classList.add('saved'); svg.setAttribute('fill','currentColor'); }
+        else { btn.classList.remove('saved'); svg.setAttribute('fill','none'); }
+      }
+    }
+    async function likeComment(postId, commentId) {
+      await fetch(`${API}/posts/comment/like/${postId}/${commentId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id }) });
+      loadFeed();
+    }
+    function toggleReplyInput(postId, commentId) {
+      const el = document.getElementById(`reply-input-${postId}-${commentId}`);
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+    async function replyComment(postId, commentId) {
+      const input = document.getElementById(`reply-text-${postId}-${commentId}`);
+      const text = input.value; if(!text) return;
+      await fetch(`${API}/posts/comment/reply/${postId}/${commentId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: user.id, text }) });
+      loadFeed();
+    }
+  </script>
+</body>
+</html>

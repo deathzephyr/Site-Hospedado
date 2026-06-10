@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HyperZone</title>
+  
+  <!-- Mantive suas referências de imagem -->
+  <link rel="icon" type="image/png" href="logo.png">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Seu CSS original intacto */
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: #000 url('fundo.png') no-repeat center center fixed; 
+      background-size: cover;
+      color: #fff; 
+      margin: 0; 
+      height: 100vh; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+    }
+    
+    .login-box { 
+      width: 100%; 
+      max-width: 350px; 
+      padding: 30px 20px;
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      background: rgba(0, 0, 0, 0.75); 
+      border-radius: 16px; 
+      border: 1px solid #333;
+      backdrop-filter: blur(5px); 
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    .input-auth { width: 100%; background: rgba(0, 0, 0, 0.5); border: 1px solid #333; padding: 12px; border-radius: 8px; color: white; margin-bottom: 10px; outline: none; transition: 0.2s; font-size: 15px; }
+    
+    /* ALTERAÇÃO: Cor do foco alterada de #00FFC2 (Verde) para #ffffff (Branco) */
+    .input-auth:focus { border-color: #ffffff; background: rgba(0, 0, 0, 0.8); }
+    
+    .btn-auth { width: 100%; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-bottom: 10px; text-align: center; font-size: 15px; }
+    .btn-primary { background: #fff; color: #000; border: none; }
+    .btn-primary:hover { background: #ccc; }
+    .btn-secondary { background: transparent; color: #fff; border: 1px solid #333; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* LOGO */
+    .logo { width: 140px; height: 140px; margin-bottom: 10px; object-fit: contain; }
+
+    /* Toast */
+    #toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; font-size: 14px; opacity: 0; transition: 0.3s; z-index: 999; pointer-events: none; }
+    #toast.error { background: #FF4757; opacity: 1; top: 30px; }
+    
+    /* ALTERAÇÃO: Fundo alterado de #00C853 (Verde) para #ffffff (Branco) */
+    #toast.success { background: #ffffff; color: #000; opacity: 1; top: 30px; }
+  </style>
+</head>
+<body>
+
+  <div id="toast"></div>
+
+  <!-- Container Principal -->
+  <div class="login-box">
+    
+    <!-- TELA DE LOGIN -->
+    <div id="loginBox" style="width: 100%;">
+      <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+        <img src="logo.png" class="logo">
+      </div>
+      
+      <form id="loginForm">
+        <input type="text" id="loginEmail" class="input-auth" placeholder="Email, usuário ou telefone" required>
+        <input type="password" id="loginPass" class="input-auth" placeholder="Senha" required>
+        <button type="submit" class="btn-auth btn-primary">Entrar</button>
+      </form>
+
+      <div style="margin: 20px 0; width: 100%; border-bottom: 1px solid #333; position: relative;">
+        <span style="position: absolute; top: -8px; left: 45%; background: transparent; padding: 0 10px; font-size: 12px; color: #555;">ou</span>
+      </div>
+      
+      <button onclick="showRegister()" class="btn-auth btn-secondary">Criar uma conta</button>
+    </div>
+
+    <!-- TELA DE CADASTRO -->
+    <div id="registerBox" style="display: none; width: 100%;">
+      <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+        <img src="logo.png" class="logo" style="height: 80px; width: 80px;">
+        <h2 style="font-size: 20px; font-weight: 700; margin-top: 10px;">Criar conta</h2>
+      </div>
+      
+      <form id="registerForm">
+        <input type="text" id="regName" class="input-auth" placeholder="Nome completo" required>
+        <input type="text" id="regUsername" class="input-auth" placeholder="Nome de usuário" required>
+        <input type="email" id="regEmail" class="input-auth" placeholder="Email" required>
+        <input type="tel" id="regPhone" class="input-auth" placeholder="Telefone (opcional)">
+        <input type="password" id="regPass" class="input-auth" placeholder="Senha" required>
+        <button type="submit" class="btn-auth btn-primary">Cadastrar</button>
+      </form>
+
+      <button onclick="showLogin()" class="btn-auth btn-secondary" style="margin-top: 10px;">Voltar para o login</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Se já estiver logado, redireciona
+    const storedUser = localStorage.getItem('hz_user');
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      // Verifica se é um usuário novo (tem ID)
+      if (user.id) {
+        window.location.href = 'perfil.html'; // Vai para o perfil para ver se funcionou
+      } else {
+        // Se for o usuário antigo bugado (sem ID), limpa
+        localStorage.removeItem('hz_user');
+      }
+    }
+
+    const API = ''; // Vazio pois está no mesmo servidor
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.className = type;
+      setTimeout(() => toast.className = '', 3000);
+    }
+
+    function showRegister() {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('registerBox').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('registerBox').style.display = 'none';
+      document.getElementById('loginBox').style.display = 'block';
+    }
+
+    // --- LÓGICA DE LOGIN (COM API / NODE.JS) ---
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const originalText = btn.innerText;
+      
+      btn.innerText = "Entrando...";
+      btn.disabled = true;
+
+      const loginInput = document.getElementById('loginEmail').value;
+      const passInput = document.getElementById('loginPass').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: loginInput, password: passInput })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('hz_user', JSON.stringify(data));
+          showToast("Login realizado com sucesso!", 'success');
+          setTimeout(() => {
+            window.location.href = 'inicio.html'; // Redireciona para o perfil
+          }, 1000);
+        } else {
+          showToast(data.error || 'Erro no login', 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Erro de conexão com o servidor", 'error');
+      }
+      
+      btn.innerText = originalText;
+      btn.disabled = false;
+    });
+
+    // --- LÓGICA DE CADASTRO (COM API / NODE.JS) ---
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const originalText = btn.innerText;
+
+      btn.innerText = "Criando...";
+      btn.disabled = true;
+
+      const name = document.getElementById('regName').value;
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('regEmail').value;
+      const phone = document.getElementById('regPhone').value;
+      const pass = document.getElementById('regPass').value;
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, name, email, password: pass, phone })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+          localStorage.setItem('hz_user', JSON.stringify(data));
+          showToast('Conta criada com sucesso!', 'success');
+          setTimeout(() => {
+            window.location.href = 'perfil.html'; // Redireciona para o perfil
+          }, 1000);
+        } else {
+          showToast(data.error || 'Erro ao criar conta', 'error');
+        }
+      } catch(err) {
+        console.error(err);
+        showToast("Erro de conexão", 'error');
+      }
+      
+      btn.innerText = originalText;
+      btn.disabled = false;
+    });
+  </script>
+</body>
+</html>

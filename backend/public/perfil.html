@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="title">Perfil | HyperZone</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    html { background-color: #000000; }
+    body { font-family: 'Inter', sans-serif; color: #e7e9ea; margin: 0; background: transparent; }
+    
+    .sidebar-desktop { display: none; width: 275px; padding: 20px; height: 100vh; position: fixed; left: 0; top: 0; border-right: 1px solid #2f3336; flex-direction: column; justify-content: space-between; background: #000; z-index: 100; }
+    .sidebar-logo { height: 40px; margin-bottom: 20px; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 5px; }
+    .sidebar-item { display: flex; align-items: center; gap: 15px; padding: 12px; color: #e7e9ea; text-decoration: none; border-radius: 9999px; transition: 0.2s; font-size: 19px; font-weight: 500; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-item.active { font-weight: 700; }
+    .sidebar-item svg { width: 26px; height: 26px; }
+
+    .container { width: 100%; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 80px; border-left: 1px solid #2f3336; border-right: 1px solid #2f3336; background: transparent; position: relative; }
+    
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000; border-top: 1px solid #2f3336; display: flex; justify-content: space-around; padding: 8px 0; height: 60px; max-width: 600px; margin: 0 auto; z-index: 999; }
+    .nav-item { color: #555; text-decoration: none; text-align: center; font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+    .nav-item.active { color: #fff; }
+    .nav-item svg { width: 26px; height: 26px; }
+
+    @media (min-width: 1000px) {
+      .bottom-nav { display: none; }
+      .sidebar-desktop { display: flex; }
+      .container { border-left: none; border-right: none; }
+      body { padding-left: 275px; }
+    }
+
+    #toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; font-size: 14px; opacity: 0; transition: 0.3s; z-index: 9999; pointer-events: none; }
+    #toast.error { background: #f4212e; opacity: 1; }
+    #toast.success { background: #00C853; color: #000; opacity: 1; }
+    
+    .profile-header { padding: 20px 16px; display: flex; flex-direction: column; align-items: center; border-bottom: 1px solid #2f3336; }
+    .avatar-lg { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; background: #333; margin-bottom: 12px; transition: 0.2s; }
+    .btn { padding: 0 20px; height: 36px; border-radius: 20px; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; border: none; background: transparent; font-family: 'Inter', sans-serif; }
+    .btn-outline { border: 1px solid #536471; color: #e7e9ea; }
+    .btn-outline:hover { background: rgba(255,255,255,0.05); }
+    .btn-primary { background: #fff; color: #000; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .post-box { border-bottom: 1px solid #2f3336; padding: 16px; display: flex; gap: 12px; position: relative; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #333; object-fit: cover; }
+    
+    .actions { display: flex; gap: 16px; margin-top: 10px; }
+    .action-btn { background: none; border: none; color: #71767b; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px; transition: 0.2s; }
+    .action-btn:hover { color: #e7e9ea; }
+    .action-btn.active { color: #f43f5e; fill: #f43f5e; }
+    .action-btn.saved { color: #FFD700; fill: #FFD700; }
+    .action-btn.reposted { color: #00FFC2; fill: #00FFC2; }
+    .action-btn.commented { color: #3B82F6; fill: #3B82F6; }
+
+    .media-preview { width: 100%; border-radius: 12px; margin-top: 10px; max-height: 400px; object-fit: cover; background: #111; }
+    .comments-box { background: #0a0a0a; padding: 10px; margin-top: 10px; border-radius: 8px; }
+    .comment-item { margin-bottom: 8px; font-size: 12px; display: flex; gap: 6px; }
+    .comment-input-box { display: flex; gap: 8px; margin-top: 8px; }
+
+    .profile-tabs { display: flex; border-bottom: 1px solid #2f3336; background: transparent; position: sticky; top: 53px; z-index: 10; }
+    .tab-btn { flex: 1; padding: 15px 0; text-align: center; font-size: 14px; font-weight: 600; color: #71767b; background: none; border: none; cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
+    .tab-btn.active { color: #fff; border-bottom: 2px solid #fff; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(91, 112, 131, 0.4); z-index: 200; display: none; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-content { background: #16202a; border: 1px solid #2f3336; border-radius: 12px; width: 90%; max-width: 400px; max-height: 90vh; display: flex; flex-direction: column; position: relative; }
+    .modal-header { display: flex; justify-content: space-between; padding: 16px; border-bottom: 1px solid #2f3336; align-items: center; flex-shrink: 0; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; align-items: center; position: relative; overflow-y: auto; flex: 1; }
+    .modal-avatar { width: 80px; height: 80px; border-radius: 50%; margin-bottom: 12px; cursor: pointer; border: 2px solid transparent; object-fit: cover; }
+    .input-modal { background: transparent; border: 1px solid #333; border-radius: 4px; padding: 10px; color: white; width: 100%; margin-bottom: 12px; outline: none; font-family: 'Inter', sans-serif; }
+    .input-modal:focus { border-color: #fff; }
+    .avatar-menu { position: absolute; top: 70px; background: #202327; border-radius: 12px; padding: 8px 0; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.5); width: 180px; left: 50%; transform: translateX(-50%); z-index: 10; }
+    .avatar-menu.active { display: block; }
+    .menu-item { display: block; width: 100%; padding: 10px 16px; text-align: left; background: none; border: none; color: #fff; font-size: 14px; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .menu-item.danger { color: #f4212e; }
+
+    .game-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff; padding: 4px 8px; border-radius: 12px;
+        font-size: 12px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .game-tag span { cursor: pointer; font-size: 14px; line-height: 1; }
+    .game-tag span:hover { color: #aaa; }
+
+    #gameSelectModal {
+        position: fixed; top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: rgba(0,0,0,0.97);
+        z-index: 300; border-radius: 0;
+        display: none; flex-direction: column;
+        padding: 0; box-sizing: border-box;
+    }
+    #gameSelectModal.active { display: flex; }
+
+    .game-catalog-box {
+        width: 100%; max-width: 500px; margin: 0 auto;
+        height: 100%; display: flex; flex-direction: column;
+    }
+    .game-catalog-header {
+        padding: 16px; border-bottom: 1px solid #2f3336;
+        display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+    }
+    .game-catalog-search { padding: 12px 16px; border-bottom: 1px solid #2f3336; flex-shrink: 0; }
+    .game-catalog-filters {
+        display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; flex-shrink: 0;
+        border-bottom: 1px solid #2f3336;
+    }
+    .game-catalog-filters::-webkit-scrollbar { display: none; }
+    .filter-chip {
+        padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        border: 1px solid #333; background: transparent; color: #888;
+        cursor: pointer; white-space: nowrap; transition: 0.2s; font-family: 'Inter', sans-serif; flex-shrink: 0;
+    }
+    .filter-chip:hover { border-color: #555; color: #ccc; }
+    .filter-chip.active { background: #fff; color: #000; border-color: #fff; }
+    .game-catalog-list { flex: 1; overflow-y: auto; padding: 0; }
+    .game-catalog-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 14px 16px; border-bottom: 1px solid #1a1a1a; transition: background 0.15s;
+    }
+    .game-catalog-item:hover { background: #111; }
+    .game-catalog-name { font-size: 15px; font-weight: 600; color: #e7e9ea; }
+    .game-catalog-meta { font-size: 12px; color: #555; margin-top: 3px; }
+    .game-catalog-btn {
+        padding: 6px 14px; border-radius: 16px; font-size: 12px; font-weight: 700;
+        border: none; cursor: pointer; transition: 0.2s; font-family: 'Inter', sans-serif;
+        background: #fff; color: #000;
+    }
+    .game-catalog-btn:hover { background: #ddd; }
+    .game-catalog-btn:disabled { background: #222; color: #555; cursor: default; }
+    .game-catalog-count {
+        font-size: 12px; color: #555; padding: 8px 16px;
+        border-bottom: 1px solid #1a1a1a; flex-shrink: 0;
+    }
+
+    .side-menu { position: fixed; top: 0; right: 0; bottom: 0; width: 300px; background: #000; border-left: 1px solid #2f3336; z-index: 300; transform: translateX(100%); transition: transform 0.3s ease; overflow-y: auto; display: flex; flex-direction: column; }
+    .side-menu.active { transform: translateX(0); }
+    .side-menu-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 299; opacity: 0; visibility: hidden; transition: 0.3s; }
+    .side-menu-backdrop.active { opacity: 1; visibility: visible; }
+    
+    .menu-header { padding: 60px 20px 20px; border-bottom: 1px solid #2f3336; font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+    .menu-list-item { display: flex; align-items: center; gap: 15px; padding: 16px 20px; color: #e7e9ea; font-size: 15px; cursor: pointer; transition: background 0.2s; border: none; background: none; width: 100%; text-align: left; font-family: 'Inter', sans-serif; }
+    .menu-list-item:hover { background: rgba(255,255,255,0.05); }
+    .menu-list-item svg { width: 22px; height: 22px; color: #e7e9ea; flex-shrink: 0; }
+    .menu-list-item.danger { color: #f4212e; }
+    .menu-list-item.danger svg { color: #f4212e; }
+
+    .settings-view { display: none; flex-direction: column; flex: 1; height: 100%; }
+    .settings-view.active { display: flex; }
+    .settings-header { padding: 20px; border-bottom: 1px solid #2f3336; display: flex; align-items: center; gap: 15px; flex-shrink: 0; }
+    .settings-content { padding: 0; flex: 1; overflow-y: auto; }
+
+    .toggle-switch { position: relative; width: 44px; height: 24px; background: #333; border-radius: 24px; cursor: pointer; transition: background 0.3s; flex-shrink: 0; }
+    .toggle-switch.active { background: #fff; }
+    .toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #000; border-radius: 50%; transition: transform 0.3s; }
+    .toggle-switch.active::after { transform: translateX(20px); }
+
+    .settings-input { background: #111; border: 1px solid #333; border-radius: 8px; padding: 10px; color: white; width: 100%; margin-bottom: 10px; font-size: 14px; outline: none; font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    .settings-btn { background: #111; border: 1px solid #333; border-radius: 8px; padding: 10px; color: white; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .settings-btn:hover { background: #0a0a0a; }
+    
+    .info-label { font-size: 13px; color: #71767b; margin-bottom: 4px; display: block; }
+    .info-value { font-size: 16px; color: #e7e9ea; font-weight: 500; }
+    .info-row { padding: 15px 20px; border-bottom: 1px solid #2f3336; }
+
+    .faq-item { border-bottom: 1px solid #2f3336; }
+    .faq-question { width: 100%; padding: 15px 20px; background: none; border: none; color: #e7e9ea; font-size: 15px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; }
+    .faq-question:hover { background: #0a0a0a; }
+    .faq-answer { padding: 0 20px 15px; color: #71767b; font-size: 14px; display: none; line-height: 1.5; border-top: 1px solid #2f3336; margin-top: 0; padding-top: 15px; }
+    .faq-answer.active { display: block; }
+
+    .game-card { background: #111; padding: 16px; border-radius: 10px; border: 1px solid #2f3336; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .game-card:hover { border-color: #fff; }
+
+    .game-logo-icon {
+        width: 50px; height: 50px;
+        background: #333; 
+        color: white;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .loader { width: 24px; height: 24px; border: 2px solid #222; border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; margin: 20px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- SIDEBAR DESKTOP -->
+  <aside class="sidebar-desktop">
+    <div>
+      <img src="logo.png" class="sidebar-logo">
+      <nav class="sidebar-nav">
+        <a href="inicio.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span data-i18n="nav.home">Início</span>
+        </a>
+        <a href="busca.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span data-i18n="nav.search">Buscar</span>
+        </a>
+        <a href="mensagens.html" class="sidebar-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="nav.messages">Mensagens</span>
+        </a>
+        <a href="perfil.html" class="sidebar-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="nav.profile">Perfil</span>
+        </a>
+      </nav>
+    </div>
+    <div style="padding-bottom: 20px;">
+       <a href="perfil.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+         <img id="myAvatarSidebar" src="usuario.jpg" class="avatar" style="width: 40px; height: 40px;" onerror="this.src='usuario.jpg'">
+         <div>
+            <div style="font-weight: 700; font-size: 14px;" id="sidebarName">Usuário</div>
+            <div style="font-size: 13px; color: #71767b;" id="sidebarUsername">@usuario</div>
+         </div>
+       </a>
+    </div>
+  </aside>
+
+  <div class="container">
+    <header style="position: sticky; top: 0; padding: 12px 16px; display: flex; align-items: center; justify-content: flex-end; z-index: 20; border-bottom: 1px solid #2f3336; background: #000;">
+      <button onclick="toggleSideMenu()" style="background: none; border: none; cursor: pointer; padding: 5px; color: #e7e9ea;">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </header>
+
+    <div class="profile-header">
+      <!-- Avatar do Cabeçalho -->
+      <img id="profileAvatar" src="usuario.jpg" class="avatar-lg" onerror="this.src='usuario.jpg'">
+      
+      <p id="profileName" style="font-size: 20px; font-weight: 700;">Carregando...</p>
+      <p id="profileUsername" style="color: #71767b; margin-top: 2px;">@username</p>
+      <p id="profileBio" style="margin-top: 12px; text-align: center; font-size: 15px;"></p>
+      
+      <!-- Stats de Seguidores -->
+      <div id="profileStats" style="display: none; gap: 16px; margin-top: 12px; color: #71767b; font-size: 14px; font-weight: 600;">
+        <span style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='#e7e9ea'" onmouseout="this.style.color='#71767b'"><span id="followersCount">0</span> Seguidores</span>
+        <span style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.color='#e7e9ea'" onmouseout="this.style.color='#71767b'"><span id="followingCount">0</span> Seguindo</span>
+      </div>
+
+      <div id="profileGamesBar" style="display: none; margin-top: 12px; flex-wrap: wrap; gap: 6px; justify-content: center;"></div>
+      <div id="actions" style="display: none; margin-top: 16px;">
+        <!-- Botão será injetado via JS (Editar ou Seguir) -->
+      </div>
+    </div>
+
+    <div class="profile-tabs">
+      <button class="tab-btn active" onclick="switchTab('posts', this)" data-i18n="tabs.posts">Posts</button>
+      <button class="tab-btn" onclick="switchTab('reposts', this)" data-i18n="tabs.reposts">Reposts</button>
+      <button class="tab-btn" onclick="switchTab('saved', this)" data-i18n="tabs.saved">Salvos</button>
+      <button class="tab-btn" onclick="switchTab('liked', this)" data-i18n="tabs.liked">Curtidas</button>
+    </div>
+
+    <div id="postsContainer"></div>
+  </div>
+
+  <!-- MENU LATERAL -->
+  <div class="side-menu-backdrop" id="sideMenuBackdrop" onclick="toggleSideMenu()"></div>
+  <div class="side-menu" id="sideMenu">
+    <div id="view-main" class="settings-view active">
+      <div class="menu-header" data-i18n="settings.title">Configurações</div>
+      <div style="padding: 10px 0; flex:1;">
+        <button class="menu-list-item" onclick="openView('account')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span data-i18n="settings.account">Configurações da conta</span>
+        </button>
+        <button class="menu-list-item" onclick="openView('mygames')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg><span>Minha Coleção</span></button>
+        <button class="menu-list-item" onclick="openView('activity')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span data-i18n="settings.activity">Sua atividade</span></button>
+        <button class="menu-list-item" onclick="openView('privacy')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="settings.privacy">Privacidade da conta</span></button>
+        <button class="menu-list-item" onclick="openView('blocked')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><span data-i18n="settings.blocked">Bloqueados</span></button>
+        <button class="menu-list-item" onclick="openView('muted')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span data-i18n="settings.muted">Contas silenciadas</span></button>
+        <button class="menu-list-item" onclick="openView('accessibility')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4" r="2"/><path d="M12 6v4m0 0l-4 4m4-4l4 4m-8 4h8"/></svg><span data-i18n="settings.accessibility">Acessibilidade</span></button>
+        <button class="menu-list-item" onclick="openView('language')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span data-i18n="settings.language">Idioma e traduções</span></button>
+        <button class="menu-list-item" onclick="openView('help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="settings.help">Ajuda</span></button>
+        <button class="menu-list-item" onclick="openView('about')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span data-i18n="settings.about">Sobre</span></button>
+        <div style="border-top: 1px solid #2f3336; margin-top: 10px; padding-top: 10px;">
+          <button class="menu-list-item danger" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="settings.logout">Sair</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="view-dynamic" class="settings-view">
+      <div class="settings-header">
+        <button onclick="openView('main')" style="background:none; border:none; color:inherit; padding:5px; cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <span id="viewTitle" style="font-weight:700; font-size:18px;"></span>
+      </div>
+      <div id="viewContent" class="settings-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIÇÃO PERFIL -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button onclick="closeModal()" style="background: none; border: none; font-size: 20px; color: #e7e9ea; cursor: pointer;">&times;</button>
+        <h3 style="font-weight: 700;" data-i18n="edit.title">Editar perfil</h3>
+        <button onclick="saveProfile()" class="btn btn-primary" style="height: 32px; padding: 0 16px;" data-i18n="edit.save">Salvar</button>
+      </div>
+      <div class="modal-body" style="align-items: stretch;">
+        <div style="position: relative; align-self: center;">
+            <img id="editAvatarPreview" src="usuario.jpg" class="modal-avatar" onclick="togglePhotoMenu()" onerror="this.src='usuario.jpg'">
+            <div id="avatarMenu" class="avatar-menu">
+                <button class="menu-item" onclick="openGallery()" data-i18n="edit.gallery">Escolher da Galeria</button>
+                <button id="removePhotoBtn" class="menu-item danger" onclick="removePhoto()" data-i18n="edit.remove">Remover Foto</button>
+            </div>
+        </div>
+        <input type="file" id="inputGallery" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+        <input type="text" id="editNameInput" class="input-modal" placeholder="Nome">
+        <input type="text" id="editUsernameInput" class="input-modal" placeholder="Nome de usuário">
+        <textarea id="editBioInput" class="input-modal" rows="3" placeholder="Bio" style="resize: none;"></textarea>
+        
+        <div style="width: 100%; margin-top: 5px;">
+            <label style="font-size: 12px; color: #71767b; margin-bottom: 5px; display:block;">Jogos Favoritos</label>
+            <div id="modalGamesList" style="display: flex; flex-wrap: wrap; gap: 5px; min-height: 34px; border: 1px solid #333; border-radius: 6px; padding: 6px; background: #111;">
+                <span id="emptyGamesMsg" style="font-size: 11px; color: #555; padding: 4px;">Nenhum jogo adicionado.</span>
+            </div>
+            <button onclick="openModalGameSelector()" style="margin-top: 8px; font-size: 12px; background: none; border: 1px dashed #fff; color: #fff; cursor: pointer; width: 100%; padding: 10px; border-radius: 6px; font-family: 'Inter', sans-serif; font-weight: 600; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Adicionar Jogo
+            </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameSelectModal">
+        <div class="game-catalog-box">
+            <div class="game-catalog-header">
+                <span style="font-weight: 700; font-size: 17px;">Catálogo de Jogos</span>
+                <button onclick="closeGameSelector()" style="background:none; border:none; color:#888; font-size:24px; cursor:pointer; padding: 0 4px; line-height:1;">&times;</button>
+            </div>
+            <div class="game-catalog-search">
+                <input type="text" id="modalGameSearch" class="settings-input" placeholder="Buscar jogo por nome..." onkeyup="filterCatalogGames()" style="margin-bottom: 0;">
+            </div>
+            <div class="game-catalog-filters" id="catalogFilters">
+                <button class="filter-chip active" onclick="filterByGenre('Todos', this)">Todos</button>
+            </div>
+            <div class="game-catalog-count" id="catalogCount"></div>
+            <div id="modalGameList" class="game-catalog-list">
+                <div class="loader"></div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="inicio.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="nav.home">Início</span></a>
+    <a href="mensagens.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="nav.messages">Mensagens</span></a>
+    <a href="busca.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span data-i18n="nav.search">Buscar</span></a>
+    <a href="perfil.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav.profile">Perfil</span></a>
+  </nav>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    const DEFAULT_IMG = 'usuario.jpg'; 
+    const me = JSON.parse(localStorage.getItem('hz_user'));
+    if (!me) window.location.href = 'index.html';
+    
+    document.getElementById('myAvatarSidebar').src = me.avatar || DEFAULT_IMG;
+    document.getElementById('sidebarName').innerText = me.name || 'Usuário';
+    document.getElementById('sidebarUsername').innerText = '@' + (me.username || 'usuario');
+
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('id') || me.id || me._id;
+    const isMyProfile = (targetId.toString() === (me.id || me._id).toString());
+    let tempImageData = null;
+    let currentTab = 'posts'; 
+    let editingMyGames = [];
+    let availableGamesCache = []; // Cache global para jogos
+    let activeGenreFilter = 'Todos';
+
+    async function fetchGamesCatalog() {
+        const res = await fetch('jogos.html');
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const el = doc.querySelector('#games-db');
+        if (!el) throw new Error('Catálogo não encontrado em jogos.html');
+        return JSON.parse(el.textContent);
+    }
+
+    const translations = {
+      'pt-BR': {
+        'title': 'Perfil | HyperZone',
+        'nav.home': 'Início', 'nav.messages': 'Mensagens', 'nav.search': 'Buscar', 'nav.profile': 'Perfil',
+        'tabs.posts': 'Posts', 'tabs.reposts': 'Reposts', 'tabs.saved': 'Salvos', 'tabs.liked': 'Curtidas',
+        'settings.title': 'Configurações', 'settings.account': 'Configurações da conta', 'settings.activity': 'Sua atividade',
+        'settings.privacy': 'Privacidade da conta', 'settings.blocked': 'Bloqueados', 'settings.muted': 'Contas silenciadas',
+        'settings.accessibility': 'Acessibilidade', 'settings.language': 'Idioma e traduções', 'settings.help': 'Ajuda',
+        'settings.about': 'Sobre', 'settings.logout': 'Sair',
+        'edit.title': 'Editar perfil', 'edit.save': 'Salvar', 'edit.gallery': 'Escolher da Galeria', 'edit.remove': 'Remover Foto',
+        'btn.edit': 'Editar perfil',
+        'btn.follow': 'Seguir', 'btn.following': 'Seguindo',
+        'lang.title': 'Idioma', 'help.title': 'Ajuda',
+        'faq.q1': "Como criar uma conta?", 'faq.a1': "Na tela inicial, clique em 'Criar conta'. Preencha seu nome, nome de usuário, email e senha.",
+        'faq.q2': "Como alterar minha senha?", 'faq.a2': "Vá em Configurações > Configurações da conta > Alterar Senha.",
+        'faq.q3': "Como bloquear um usuário?", 'faq.a3': "Entre no perfil do usuário, clique nos 3 pontos e selecione 'Bloquear'.",
+        'faq.q4': "Como excluir minha conta?", 'faq.a4': "Entre em contato com o suporte.",
+        'faq.q5': "O que são os 'Reposts'?", 'faq.a5': "Compartilha uma publicação de outro usuário no seu perfil."
+      },
+      'en': {
+        'title': 'Profile | HyperZone',
+        'nav.home': 'Home', 'nav.messages': 'Messages', 'nav.search': 'Search', 'nav.profile': 'Profile',
+        'tabs.posts': 'Posts', 'tabs.reposts': 'Reposts', 'tabs.saved': 'Saved', 'tabs.liked': 'Liked',
+        'settings.title': 'Settings', 'settings.account': 'Account settings', 'settings.activity': 'Your activity',
+        'settings.privacy': 'Account privacy', 'settings.blocked': 'Blocked', 'settings.muted': 'Muted accounts',
+        'settings.accessibility': 'Accessibility', 'settings.language': 'Language and translations', 'settings.help': 'Help',
+        'settings.about': 'About', 'settings.logout': 'Log out',
+        'edit.title': 'Edit profile', 'edit.save': 'Save', 'edit.gallery': 'Choose from Gallery', 'edit.remove': 'Remove Photo',
+        'btn.edit': 'Edit profile',
+        'btn.follow': 'Follow', 'btn.following': 'Following',
+        'lang.title': 'Language', 'help.title': 'Help',
+        'faq.q1': "How to create an account?", 'faq.a1': "On the home screen, click 'Create account'. Fill in your details.",
+        'faq.q2': "How to change my password?", 'faq.a2': "Go to Settings > Account settings > Change Password.",
+        'faq.q3': "How to block a user?", 'faq.a3': "Go to the user's profile, click the 3 dots and select 'Block'.",
+        'faq.q4': "How to delete my account?", 'faq.a4': "Contact support.",
+        'faq.q5': "What are 'Reposts'?", 'faq.a5': "Shares another user's post on your profile."
+      },
+      'es': {
+        'title': 'Perfil | HyperZone',
+        'nav.home': 'Inicio', 'nav.messages': 'Mensajes', 'nav.search': 'Buscar', 'nav.profile': 'Perfil',
+        'tabs.posts': 'Publicaciones', 'tabs.reposts': 'Republicaciones', 'tabs.saved': 'Guardados', 'tabs.liked': 'Me gusta',
+        'settings.title': 'Configuración', 'settings.account': 'Configuración de la cuenta', 'settings.activity': 'Tu actividad',
+        'settings.privacy': 'Privacidad de la cuenta', 'settings.blocked': 'Bloqueados', 'settings.muted': 'Cuentas silenciadas',
+        'settings.accessibility': 'Accesibilidad', 'settings.language': 'Idioma y traducciones', 'settings.help': 'Ayuda',
+        'settings.about': 'Acerca de', 'settings.logout': 'Cerrar sesión',
+        'edit.title': 'Editar perfil', 'edit.save': 'Guardar', 'edit.gallery': 'Elegir de la Galería', 'edit.remove': 'Eliminar Foto',
+        'btn.edit': 'Editar perfil',
+        'btn.follow': 'Seguir', 'btn.following': 'Siguiendo',
+        'lang.title': 'Idioma', 'help.title': 'Ayuda',
+        'faq.q1': "¿Cómo crear una cuenta?", 'faq.a1': "En la pantalla de inicio, haz clic en 'Crear cuenta'.",
+        'faq.q2': "¿Cómo cambiar mi contraseña?", 'faq.a2': "Ve a Configuración > Configuración de la cuenta > Cambiar Contraseña.",
+        'faq.q3': "¿Cómo bloquear a un usuario?", 'faq.a3': "Entra al perfil, clic en 3 puntos y selecciona 'Bloquear'.",
+        'faq.q4': "¿Cómo eliminar mi cuenta?", 'faq.a4': "Contacta al soporte.",
+        'faq.q5': "¿Qué son los 'Reposts'?", 'faq.a5': "Comparte una publicación en tu perfil."
+      }
+    };
+
+    function applyLanguage(lang) {
+        const dict = translations[lang] || translations['pt-BR'];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) { if (el.hasAttribute('placeholder')) el.placeholder = dict[key]; else el.innerText = dict[key]; }
+        });
+        const viewTitle = document.getElementById('viewTitle');
+        if(viewTitle && viewTitle.getAttribute('data-dynamic-i18n')) {
+             const key = viewTitle.getAttribute('data-dynamic-i18n');
+             if(dict[key]) viewTitle.innerText = dict[key];
+        }
+        document.title = dict['title'];
+    }
+    applyLanguage(me.language || 'pt-BR');
+
+    function showToast(message, type = 'error') { const t = document.getElementById('toast'); t.innerText = message; t.className = type; setTimeout(() => t.className = '', 3000); }
+    function toggleSideMenu() { document.getElementById('sideMenu').classList.toggle('active'); document.getElementById('sideMenuBackdrop').classList.toggle('active'); openView('main'); }
+    
+    function openView(viewName) {
+      document.getElementById('view-main').classList.remove('active');
+      document.getElementById('view-dynamic').classList.remove('active');
+      if (viewName === 'main') { document.getElementById('view-main').classList.add('active'); }
+      else { document.getElementById('view-dynamic').classList.add('active'); renderViewContent(viewName); }
+    }
+
+    async function renderViewContent(viewName) {
+      const titleEl = document.getElementById('viewTitle');
+      const contentEl = document.getElementById('viewContent');
+      contentEl.innerHTML = '<div class="loader"></div>';
+      titleEl.removeAttribute('data-dynamic-i18n');
+      try {
+        const dict = translations[me.language || 'pt-BR'];
+        if (viewName === 'account') {
+            titleEl.innerText = dict['settings.account']; titleEl.setAttribute('data-dynamic-i18n', 'settings.account');
+            const u = await (await fetch(`${API}/user/${me.id || me._id}`)).json();
+            contentEl.innerHTML = `
+              <div style="padding: 20px;">
+                <div class="info-row"><span class="info-label">Nome</span><span class="info-value">${u.name || 'Não definido'}</span></div>
+                <div class="info-row"><span class="info-label">Nome de usuário</span><span class="info-value">@${u.username}</span></div>
+                <div class="info-row"><span class="info-label">Email</span><span class="info-value">${u.email}</span></div>
+                <div class="info-row"><span class="info-label">Telefone</span><span class="info-value">${u.phone || 'Não cadastrado'}</span></div>
+                <div class="info-row" style="border-bottom: none;"><span class="info-label">Bio</span><p style="color:#888; font-size:14px; margin-top:5px;">${u.bio || 'Sem bio.'}</p></div>
+                <div style="margin-top: 30px;"><button onclick="openView('password')" class="settings-btn"><span>Alterar Senha</span><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+              </div>`;
+        } else if (viewName === 'mygames') {
+            titleEl.innerText = "Minha Coleção";
+            const userData = await (await fetch(`${API}/user/${me.id || me._id}`)).json();
+            const myGames = userData.myGames || [];
+            if(myGames.length === 0) {
+                contentEl.innerHTML = `
+                  <div style="padding: 40px 20px; text-align: center;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5" style="margin: 0 auto 16px;"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/></svg>
+                    <p style="color: #555; margin-bottom: 20px;">Sua coleção está vazia.</p>
+                    <button onclick="openModalFromMenu()" class="btn btn-outline" style="width: 200px; margin: 0 auto;">Adicionar Jogos</button>
+                  </div>`;
+            } else {
+                contentEl.innerHTML = `
+                  <div style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="font-size: 16px; font-weight: 700;">${myGames.length} jogo${myGames.length !== 1 ? 's' : ''}</h3>
+                        <button onclick="openModalFromMenu()" class="btn btn-outline" style="height: 30px; padding: 0 14px; font-size: 12px;">+ Adicionar</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px;">
+                        ${myGames.map(g => `
+                            <div class="game-card">
+                                <div class="game-logo-icon">${g.name.charAt(0).toUpperCase()}</div>
+                                <div style="font-weight: 700; font-size: 13px; margin-bottom: 4px; color: #fff;">${g.name}</div>
+                                <div style="font-size: 11px; color: #666;">${g.genre || ''}</div>
+                                <div style="font-size: 11px; color: #444; margin-top: 2px;">${g.year || ''}</div>
+                            </div>`).join('')}
+                    </div>
+                  </div>`;
+            }
+        } else if (viewName === 'language') {
+            titleEl.innerText = dict['lang.title']; titleEl.setAttribute('data-dynamic-i18n', 'lang.title');
+            const userData = await (await fetch(`${API}/user/${me.id || me._id}`)).json();
+            const langs = [{code:'pt-BR', name:'Português (Brasil)'}, {code:'en', name:'English'}, {code:'es', name:'Español'}];
+            contentEl.innerHTML = `<div style="padding:10px 0;">${langs.map(l => `
+              <button onclick="setLanguage('${l.code}')" style="width:100%; padding:15px 20px; text-align:left; background:none; border:none; color:inherit; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:'Inter',sans-serif;">
+                <span>${l.name}</span>
+                ${userData.language === l.code ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M20 6L9 17l-5-5"/></svg>' : ''}
+              </button>`).join('')}</div>`;
+        } else if (viewName === 'help') {
+            titleEl.innerText = dict['help.title']; titleEl.setAttribute('data-dynamic-i18n', 'help.title');
+            const faqs = [
+              { q: dict['faq.q1'], a: dict['faq.a1'] }, { q: dict['faq.q2'], a: dict['faq.a2'] },
+              { q: dict['faq.q3'], a: dict['faq.a3'] }, { q: dict['faq.q4'], a: dict['faq.a4'] },
+              { q: dict['faq.q5'], a: dict['faq.a5'] }
+            ];
+            contentEl.innerHTML = `<div style="padding:10px 0;">${faqs.map((f, i) => `
+              <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(${i})">
+                    <span>${f.q}</span>
+                    <svg id="arrow-${i}" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="transition: transform 0.3s; flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <div id="faq-${i}" class="faq-answer">${f.a}</div>
+              </div>`).join('')}</div>`;
+        } else if (viewName === 'privacy') {
+            titleEl.innerText = dict['settings.privacy']; titleEl.setAttribute('data-dynamic-i18n', 'settings.privacy');
+            const userData = await (await fetch(`${API}/user/${me.id || me._id}`)).json();
+            contentEl.innerHTML = `
+              <div style="padding: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <p style="font-weight:600">Conta privada</p>
+                    <p style="font-size:12px; color:#555; max-width:200px;">Somente seguidores aprovados podem ver seus posts</p>
+                  </div>
+                  <div class="toggle-switch ${userData.isPrivate ? 'active' : ''}" onclick="togglePrivacy(this)"></div>
+                </div>
+              </div>`;
+        } else if (viewName === 'activity') {
+            titleEl.innerText = dict['settings.activity']; titleEl.setAttribute('data-dynamic-i18n', 'settings.activity');
+            const posts = await (await fetch(`${API}/posts/user/${me.id || me._id}`)).json();
+            contentEl.innerHTML = `
+              <div style="padding: 20px;">
+                <div style="padding:20px; border-radius:12px; text-align:center; background: #111; border: 1px solid #333;">
+                    <p style="font-size:30px; font-weight:bold;">${posts.length}</p>
+                    <p style="font-size:14px; opacity:0.7;">Publicações feitas</p>
+                </div>
+              </div>`;
+        } else {
+             titleEl.innerText = dict[`settings.${viewName}`] || viewName;
+             contentEl.innerHTML = `<div style="padding:20px; color:#555; text-align:center;">Conteúdo para ${viewName}</div>`;
+        }
+      } catch(err) { contentEl.innerHTML = '<p style="padding:20px; color:red;">Erro ao carregar dados.</p>'; }
+    }
+
+    function toggleFaq(index) {
+        const a = document.getElementById(`faq-${index}`), ar = document.getElementById(`arrow-${index}`);
+        if(a.classList.contains('active')) { a.classList.remove('active'); ar.style.transform = 'rotate(0deg)'; }
+        else { a.classList.add('active'); ar.style.transform = 'rotate(180deg)'; }
+    }
+
+    async function setLanguage(lang) {
+      try {
+        await fetch(`${API}/user/language`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id, lang: lang }) });
+        me.language = lang; localStorage.setItem('hz_user', JSON.stringify(me));
+        applyLanguage(lang); showToast("Idioma atualizado!", "success"); renderViewContent('language');
+      } catch(e) { showToast("Erro", "error"); }
+    }
+    async function togglePrivacy(el) {
+      el.classList.toggle('active');
+      try { await fetch(`${API}/user/privacy`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id }) }); showToast("Configuração atualizada", "success"); } catch(e) { showToast("Erro", "error"); }
+    }
+
+    function switchTab(tab, btnEl) {
+        currentTab = tab;
+        document.querySelectorAll('.btn-tab-btn').forEach(b => b.classList.remove('active')); // Fix class name typo if any
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if(btnEl) btnEl.classList.add('active');
+        loadTabContent(tab);
+    }
+
+    // --- MODIFICAÇÃO AQUI: GARANTIR CATÁLOGO CARREGADO ANTES DE RENDERIZAR POSTS ---
+    async function loadTabContent(tab) {
+        const container = document.getElementById('postsContainer');
+        container.innerHTML = '<div class="loader"></div>';
+        
+        // 1. Se o catálogo estiver vazio, carrega ele AGORA antes de buscar posts.
+        // Isso resolve o problema de "corrida de tempo".
+        if (availableGamesCache.length === 0) {
+            try {
+                console.log("Perfil: Carregando catálogo de jogos (cache vazia)...");
+                availableGamesCache = await fetchGamesCatalog();
+                console.log("Perfil: Catálogo carregado com", availableGamesCache.length, "jogos.");
+            } catch(e) {
+                console.error("Erro ao carregar jogos:", e);
+            }
+        }
+
+        try {
+            let posts = [];
+            if(tab === 'posts') {
+                posts = await (await fetch(`${API}/posts/user/${targetId}`)).json();
+            } else {
+                const allPosts = await (await fetch(`${API}/posts`)).json();
+                if(tab === 'saved') {
+                    if(!isMyProfile) { container.innerHTML = '<p style="padding:20px; text-align:center; color:#555;">Privado</p>'; return; }
+                    const userData = await (await fetch(`${API}/user/${targetId}`)).json();
+                    const savedIds = (userData.savedPosts || []).map(id => id.toString());
+                    posts = allPosts.filter(p => savedIds.includes(p._id.toString()));
+                } else if(tab === 'reposts') {
+                    posts = allPosts.filter(p => p.repostedBy && p.repostedBy.includes(targetId));
+                } else if(tab === 'liked') {
+                    posts = allPosts.filter(p => p.likedBy && p.likedBy.includes(targetId));
+                }
+            }
+            if(posts.length === 0) { container.innerHTML = '<p style="padding:20px; text-align:center; color:#555;">Nenhum item encontrado.</p>'; return; }
+            container.innerHTML = posts.map(p => renderPostItem(p)).join('');
+        } catch(e) { container.innerHTML = '<p style="padding:20px; text-align:center; color:red;">Erro ao carregar.</p>'; }
+    }
+
+    function renderPostItem(p) {
+        const postUser = p.userId || {};
+        const isLiked = p.likedBy && p.likedBy.includes(me.id || me._id);
+        const isSaved = p.savedBy && p.savedBy.includes(me.id || me._id);
+        const isReposted = p.repostedBy && p.repostedBy.includes(me.id || me._id);
+        const hasCommented = p.comments && p.comments.some(c => (c.userId?._id || c.userId) == (me.id || me._id));
+        const commentsHtml = (p.comments || []).slice(-3).map(c => {
+            const cUser = c.userId || {};
+            return `<div class="comment-item"><img src="${cUser.avatar || DEFAULT_IMG}" style="width: 20px; height: 20px; border-radius: 50%;" onerror="this.src='${DEFAULT_IMG}'"><div><span style="font-size: 12px; font-weight: 600;">${cUser.name || 'User'}</span> <span style="font-size: 12px; color: #ccc;"> ${c.text}</span></div></div>`;
+        }).join('');
+
+        // --- CORREÇÃO FINAL: LÓGICA DE BUSCA DO JOGO ---
+        let gameTagHtml = '';
+        let gameName = '';
+
+        // 1. Verifica se o backend já mandou o objeto completo
+        if (p.game && typeof p.game === 'object' && p.game.name) {
+            gameName = p.game.name;
+        } 
+        // 2. Se não, tenta achar no catálogo pelo ID (pega se o backend salvou apenas o ID)
+        else {
+            let idToFind = null;
+            if (typeof p.game === 'number') idToFind = p.game;
+            else if (p.gameId) idToFind = parseInt(p.gameId);
+            else if (typeof p.game === 'string') idToFind = parseInt(p.game);
+
+            if (idToFind !== null) {
+                // Usa == para comparação flexível (string vs number)
+                const found = availableGamesCache.find(g => g.id == idToFind);
+                if (found) gameName = found.name;
+            }
+        }
+
+        if (gameName) {
+            gameTagHtml = `
+            <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(29, 155, 240, 0.15); color:#1d9bf0; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600; margin-bottom:4px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                ${gameName}
+            </div>`;
+        }
+        // -----------------------
+
+        return `
+          <div class="post-box" id="post-${p._id}">
+            <img src="${postUser.avatar || DEFAULT_IMG}" class="avatar" onerror="this.src='${DEFAULT_IMG}'">
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div><span style="font-weight: 600; font-size: 14px;">${postUser.name || 'User'}</span> <span style="color: #555; font-size: 13px;">@${postUser.username}</span></div>
+              </div>
+              <p style="margin: 4px 0; font-size: 15px; white-space: pre-wrap;">${p.content}</p>
+              
+              ${gameTagHtml}
+              
+              ${p.media && p.mediaType === 'image' ? `<img src="${p.media}" class="media-preview">` : ''}
+              ${p.media && p.mediaType === 'video' ? `<video src="${p.media}" class="media-preview" controls></video>` : ''}
+              ${p.comments && p.comments.length > 0 ? `<div class="comments-box">${commentsHtml}</div>` : ''}
+              <div class="actions">
+                <button class="action-btn ${isLiked ? 'active' : ''}" onclick="like('${p._id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>${p.likes || 0}</span></button>
+                <button class="action-btn ${hasCommented ? 'commented' : ''}" onclick="toggleCommentInput('${p._id}')"><svg width="16" height="16" fill="${hasCommented ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>${p.comments ? p.comments.length : 0}</span></button>
+                <button class="action-btn ${isSaved ? 'saved' : ''}" onclick="savePost('${p._id}', this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>${p.saves || 0}</span></button>
+                <button class="action-btn ${isReposted ? 'reposted' : ''}" onclick="repost('${p._id}', this)"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>${p.reposts || 0}</span></button>
+              </div>
+              <div id="comment-input-${p._id}" style="display: none;" class="comment-input-box">
+                <input type="text" placeholder="Comentar..." id="text-${p._id}" style="flex: 1; background: #111; border: none; padding: 5px 10px; border-radius: 12px; color: white; font-size: 13px; font-family: 'Inter', sans-serif;">
+                <button onclick="comment('${p._id}')" style="color: #fff; background: none; border: none; font-weight: 600; font-size: 13px; cursor: pointer;">Enviar</button>
+              </div>
+            </div>
+          </div>`;
+    }
+
+    async function like(id) {
+        await fetch(`${API}/posts/like/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id }) });
+        loadTabContent(currentTab);
+    }
+    function toggleCommentInput(id) {
+        const el = document.getElementById(`comment-input-${id}`);
+        el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+    async function comment(id) {
+        const text = document.getElementById(`text-${id}`).value;
+        if(!text) return;
+        await fetch(`${API}/posts/comment/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id, text }) });
+        loadTabContent(currentTab);
+    }
+    async function repost(id, btn) {
+        const res = await fetch(`${API}/posts/repost/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id }) });
+        const data = await res.json();
+        if (res.ok) {
+            const s = btn.querySelector('span'); const svg = btn.querySelector('svg');
+            s.innerText = data.reposts || 0;
+            const isNow = data.repostedBy && data.repostedBy.includes(me.id || me._id);
+            if (isNow) { btn.classList.add('reposted'); svg.setAttribute('fill', 'currentColor'); }
+            else { btn.classList.remove('reposted'); svg.setAttribute('fill', 'none'); }
+        }
+    }
+    async function savePost(postId, btn) {
+        const res = await fetch(`${API}/user/save/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: me.id || me._id }) });
+        const data = await res.json();
+        if (res.ok) {
+            const s = btn.querySelector('span'); const svg = btn.querySelector('svg');
+            s.innerText = data.saves || 0;
+            if (data.saved) { btn.classList.add('saved'); svg.setAttribute('fill', 'currentColor'); }
+            else { btn.classList.remove('saved'); svg.setAttribute('fill', 'none'); }
+        }
+    }
+
+    // ===================== CATÁLOGO =====================
+    async function openModalGameSelector() {
+        const modal = document.getElementById('gameSelectModal');
+        const listEl = document.getElementById('modalGameList');
+        listEl.innerHTML = '<div class="loader"></div>';
+        document.getElementById('modalGameSearch').value = '';
+        activeGenreFilter = 'Todos';
+        modal.classList.add('active');
+
+        if(availableGamesCache.length === 0) {
+            try {
+                availableGamesCache = await fetchGamesCatalog();
+                buildGenreFilters(availableGamesCache);
+                renderCatalogList(availableGamesCache);
+            } catch(e) {
+                console.error(e);
+                listEl.innerHTML = '<div style="padding:30px 20px; color:#f4212e; text-align:center; font-size:13px;">Erro ao carregar catálogo de jogos.html</div>';
+            }
+        } else {
+            buildGenreFilters(availableGamesCache);
+            renderCatalogList(availableGamesCache);
+        }
+    }
+
+    function closeGameSelector() {
+        document.getElementById('gameSelectModal').classList.remove('active');
+    }
+
+    function buildGenreFilters(games) {
+        const genres = new Set();
+        games.forEach(g => { if(g.genre) genres.add(g.genre); });
+        const el = document.getElementById('catalogFilters');
+        el.innerHTML = '<button class="filter-chip active" onclick="filterByGenre(\'Todos\', this)">Todos</button>';
+        [...genres].sort().forEach(genre => {
+            el.innerHTML += `<button class="filter-chip" onclick="filterByGenre('${genre.replace(/'/g, "\\'")}', this)">${genre}</button>`;
+        });
+    }
+
+    function filterByGenre(genre, btnEl) {
+        activeGenreFilter = genre;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        if(btnEl) btnEl.classList.add('active');
+        filterCatalogGames();
+    }
+
+    function filterCatalogGames() {
+        const query = document.getElementById('modalGameSearch').value.toLowerCase().trim();
+        let filtered = availableGamesCache;
+        if(activeGenreFilter !== 'Todos') filtered = filtered.filter(g => g.genre === activeGenreFilter);
+        if(query) filtered = filtered.filter(g => g.name.toLowerCase().includes(query));
+        renderCatalogList(filtered);
+    }
+
+    function renderCatalogList(list) {
+        const container = document.getElementById('modalGameList');
+        const countEl = document.getElementById('catalogCount');
+        countEl.innerText = `${list.length} jogo${list.length !== 1 ? 's' : ''}`;
+        if(list.length === 0) {
+            container.innerHTML = '<div style="padding:40px 20px; color:#555; font-size:13px; text-align:center;">Nenhum jogo encontrado.</div>';
+            return;
+        }
+        container.innerHTML = list.map(g => {
+            const isAdded = editingMyGames.some(mg => mg.id === g.id);
+            const safe = JSON.stringify(g).replace(/"/g, '&quot;');
+            return `
+                <div class="game-catalog-item" style="${isAdded ? 'opacity: 0.5;' : ''}">
+                    <div class="game-logo-icon" style="width: 36px; height: 36px; background: #333; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; margin-right: 12px; flex-shrink: 0;">${g.name.charAt(0).toUpperCase()}</div>
+                    <div style="flex:1; min-width: 0;">
+                        <div class="game-catalog-name">${g.name}</div>
+                        <div class="game-catalog-meta">${g.genre || ''}${g.genre && g.year ? ' · ' : ''}${g.year || ''}</div>
+                    </div>
+                    <button class="game-catalog-btn" ${isAdded ? 'disabled' : ''} onclick="event.stopPropagation(); addGameToEdit(${safe})">${isAdded ? '✓ Adicionado' : '+ Adicionar'}</button>
+                </div>`;
+        }).join('');
+    }
+
+    function addGameToEdit(game) {
+        if(editingMyGames.some(g => g.id === game.id)) return;
+        editingMyGames.push(game);
+        renderModalGames();
+        filterCatalogGames();
+        showToast(`${game.name} adicionado!`, 'success');
+    }
+
+    function removeGameFromEdit(id) {
+        editingMyGames = editingMyGames.filter(g => g.id !== id);
+        renderModalGames();
+        if(document.getElementById('gameSelectModal').classList.contains('active')) filterCatalogGames();
+    }
+
+    function renderModalGames() {
+        const container = document.getElementById('modalGamesList');
+        const emptyMsg = document.getElementById('emptyGamesMsg');
+        if(editingMyGames.length === 0) {
+            container.innerHTML = '';
+            if(emptyMsg) emptyMsg.style.display = 'block';
+        } else {
+            if(emptyMsg) emptyMsg.style.display = 'none';
+            container.innerHTML = editingMyGames.map(g => `
+                <div class="game-tag">
+                    ${g.name}
+                    <span onclick="removeGameFromEdit(${g.id})" title="Remover">&times;</span>
+                </div>`).join('');
+        }
+    }
+
+    // ===================== FOTO =====================
+    function togglePhotoMenu() { document.getElementById('avatarMenu').classList.toggle('active'); }
+    document.addEventListener('click', function(e) {
+        const m = document.getElementById('avatarMenu');
+        const a = document.getElementById('editAvatarPreview');
+        if (m && m.classList.contains('active') && !m.contains(e.target) && e.target !== a) m.classList.remove('active');
+    });
+    function openGallery() {
+        document.getElementById('inputGallery').click();
+        document.getElementById('avatarMenu').classList.remove('active');
+    }
+    function removePhoto() {
+        tempImageData = "";
+        document.getElementById('editAvatarPreview').src = DEFAULT_IMG;
+        document.getElementById('avatarMenu').classList.remove('active');
+        document.getElementById('removePhotoBtn').style.display = 'none';
+        showToast("Foto removida.", "success");
+    }
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 5000000) { showToast("Imagem muito grande (máx. 5MB)", 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            tempImageData = e.target.result;
+            document.getElementById('editAvatarPreview').src = tempImageData;
+            document.getElementById('removePhotoBtn').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    // ===================== MODAL =====================
+    function openModal() {
+        document.getElementById('editModal').classList.add('active');
+        tempImageData = null;
+        document.getElementById('avatarMenu').classList.remove('active');
+        const fresh = JSON.parse(localStorage.getItem('hz_user'));
+        document.getElementById('editNameInput').value = fresh.name || '';
+        document.getElementById('editUsernameInput').value = fresh.username || '';
+        document.getElementById('editBioInput').value = fresh.bio || '';
+        document.getElementById('editAvatarPreview').src = fresh.avatar || DEFAULT_IMG;
+        editingMyGames = fresh.myGames ? JSON.parse(JSON.stringify(fresh.myGames)) : [];
+        renderModalGames();
+        document.getElementById('modalGameSearch').value = '';
+        document.getElementById('removePhotoBtn').style.display = (!fresh.avatar || fresh.avatar === DEFAULT_IMG) ? 'none' : 'block';
+    }
+
+    function openModalFromMenu() {
+        toggleSideMenu();
+        setTimeout(() => openModal(), 300);
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').classList.remove('active');
+        closeGameSelector();
+    }
+
+    async function saveProfile() {
+        const name = document.getElementById('editNameInput').value.trim();
+        const username = document.getElementById('editUsernameInput').value.trim();
+        const bio = document.getElementById('editBioInput').value.trim();
+        if(!name) { showToast("Nome é obrigatório.", 'error'); return; }
+        if(!username) { showToast("Nome de usuário é obrigatório.", 'error'); return; }
+        let avatarToSend = me.avatar;
+        if (tempImageData === "") avatarToSend = "";
+        else if (tempImageData) avatarToSend = tempImageData;
+        try {
+            const res = await fetch(`${API}/user/${me.id || me._id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, username, bio, avatar: avatarToSend, myGames: editingMyGames })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                localStorage.setItem('hz_user', JSON.stringify(data));
+                Object.assign(me, data);
+                showToast("Perfil atualizado!", "success");
+                setTimeout(() => { closeModal(); loadData(); }, 800);
+            } else {
+                showToast(data.error || "Erro ao salvar", "error");
+            }
+        } catch(err) { showToast("Erro de conexão", "error"); }
+    }
+
+    function renderProfileGames(games) {
+        const bar = document.getElementById('profileGamesBar');
+        if(!games || games.length === 0) { bar.style.display = 'none'; return; }
+        bar.style.display = 'flex';
+        bar.innerHTML = games.map(g => `
+            <span style="background: rgba(255,255,255,0.05); color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2);">${g.name}</span>
+        `).join('');
+    }
+
+    // =====================================================
+    // LÓGICA DE SEGUIR (REAL E SINCRONIZADA COM INICIO)
+    // =====================================================
+    let isFollowing = false;
+
+    async function toggleFollowProfile() {
+        const dict = translations[me.language || 'pt-BR'];
+        const btn = document.getElementById('btnFollow');
+        const followersCountEl = document.getElementById('followersCount');
+        
+        // 1. Bloqueia botão para evitar spam
+        btn.disabled = true;
+
+        try {
+            // 2. API Call Real
+            const res = await fetch(`${API}/user/follow/${targetId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    userId: me.id || me._id 
+                })
+            });
+
+            if (res.ok) {
+                // 3. Se sucesso, atualiza estado e UI
+                isFollowing = !isFollowing;
+                let currentCount = parseInt(followersCountEl.innerText);
+
+                if (isFollowing) {
+                    btn.className = 'btn btn-outline';
+                    btn.innerText = dict['btn.following'];
+                    followersCountEl.innerText = currentCount + 1;
+                    showToast(dict['btn.following'] || 'Seguindo!', 'success');
+                } else {
+                    btn.className = 'btn btn-primary';
+                    btn.innerText = dict['btn.follow'];
+                    followersCountEl.innerText = Math.max(0, currentCount - 1);
+                    showToast('Deixou de seguir.', 'success');
+                }
+
+                // Atualiza LocalStorage (para consistência entre páginas)
+                let myFollowing = JSON.parse(localStorage.getItem('hz_following') || '[]');
+                if (isFollowing) {
+                    if (!myFollowing.includes(targetId)) myFollowing.push(targetId);
+                } else {
+                    myFollowing = myFollowing.filter(id => id !== targetId);
+                }
+                localStorage.setItem('hz_following', JSON.stringify(myFollowing));
+
+            } else {
+                // Se falhar, não muda UI
+                showToast("Erro ao conectar", "error");
+            }
+
+        } catch (err) {
+            console.error(err);
+            showToast("Erro de conexão", "error");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+    // =====================================================
+
+    loadData();
+    async function loadData() {
+      try {
+        const res = await fetch(`${API}/user/${targetId}`);
+        
+        if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            showToast(errJson.error || "Erro ao carregar perfil", "error");
+            document.getElementById('profileName').innerText = 'Erro ao carregar';
+            return;
+        }
+
+        const userData = await res.json();
+        const myId = (me.id || me._id).toString();
+        
+        // CORREÇÃO DE BUG DE STATUS:
+        // Compara string com string para evitar erros de ObjectId
+        isFollowing = (userData.followers || []).some(f => (f._id || f).toString() === myId);
+        
+        const displayName = userData.name || userData.username || 'Usuário';
+        
+        document.getElementById('profileName').innerText = displayName;
+        document.getElementById('profileUsername').innerText = '@' + (userData.username || 'usuario');
+        document.getElementById('profileBio').innerText = userData.bio || '';
+        document.getElementById('profileAvatar').src = userData.avatar || DEFAULT_IMG;
+        renderProfileGames(userData.myGames);
+        
+        const avatarEl = document.getElementById('profileAvatar');
+        if (isMyProfile) {
+            avatarEl.style.cursor = 'pointer';
+            avatarEl.title = "Editar foto de perfil";
+            avatarEl.onclick = openModal;
+        } else {
+            avatarEl.style.cursor = 'default';
+            avatarEl.title = "";
+            avatarEl.onclick = null;
+        }
+        
+        const followers = (userData.followers || []).length;
+        const following = (userData.following || []).length;
+        document.getElementById('followersCount').innerText = followers;
+        document.getElementById('followingCount').innerText = following;
+        document.getElementById('profileStats').style.display = 'flex';
+
+        const actionsDiv = document.getElementById('actions');
+        actionsDiv.style.display = 'flex';
+        actionsDiv.innerHTML = ''; 
+
+        if (isMyProfile) {
+            actionsDiv.innerHTML = `<button id="btnEditProfile" onclick="openModal()" class="btn btn-outline" data-i18n="btn.edit">Editar perfil</button>`;
+            Object.assign(me, userData);
+            localStorage.setItem('hz_user', JSON.stringify(me));
+        } else {
+            const dict = translations[me.language || 'pt-BR'];
+            const btnClass = isFollowing ? 'btn-outline' : 'btn-primary';
+            const btnText = isFollowing ? dict['btn.following'] : dict['btn.follow'];
+            
+            actionsDiv.innerHTML = `<button id="btnFollow" onclick="toggleFollowProfile()" class="btn ${btnClass}">${btnText}</button>`;
+        }
+
+        loadTabContent('posts');
+      } catch (error) {
+        console.error("Erro inesperado:", error);
+        document.getElementById('profileName').innerText = 'Erro ao carregar';
+      }
+    }
+
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+  </script>
+</body>
+</html>
